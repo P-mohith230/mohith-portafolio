@@ -5,33 +5,79 @@
   --ink: #050505;
 }
 
-/* ─── Floating Pill Nav ─── */
+/* ─── Dynamic Compact-to-Large Floating Pill Nav ─── */
 .pill-nav {
-  position: fixed; top: 22px; left: 50%;
-  transform: translateX(-50%); z-index: 9999;
-  display: flex; gap: 3px; padding: 4px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 999px; font-size: 13px;
-  background: rgba(10,10,10,.65);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  --p-pad: 3px;
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--p-pad);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  background: rgba(10, 10, 10, .58);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
   opacity: 1;
+  will-change: transform, padding;
+  transition:
+    top 0.45s var(--ease),
+    padding 0.45s var(--ease),
+    gap 0.45s var(--ease),
+    font-size 0.45s var(--ease),
+    background-color 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    box-shadow 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+/* Expanded state while scrolling */
+.pill-nav.is-scrolled {
+  --p-pad: 6px;
+  top: 16px;
+  gap: 6px;
+  font-size: 14px;
+  background: rgba(10, 10, 10, .86);
+  border-color: rgba(255, 255, 255, .28);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(255, 255, 255, .06) inset;
 }
 
 .pill-nav a {
-  position: relative; z-index: 2;
-  padding: 8px 14px; border-radius: 999px;
-  transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
+  position: relative;
+  z-index: 2;
+  padding: 6px 15px;
+  border-radius: 999px;
+  transition:
+    padding 0.45s var(--ease),
+    color 0.32s var(--ease),
+    border-color 0.32s var(--ease);
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.7);
-  display: inline-block;
+  color: rgba(255, 255, 255, 0.74);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden !important;
   isolation: isolate;
   text-decoration: none;
 }
 
+.pill-nav.is-scrolled a {
+  padding: 10px 26px;
+}
+
 .pill-nav a.is-active {
   color: #050505 !important;
+  font-weight: 600;
 }
 
 .pill-nav a:hover {
@@ -50,7 +96,7 @@
   background: var(--paper);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  transition: width 0.55s var(--ease), height 0.55s var(--ease);
+  transition: width 0.5s var(--ease), height 0.5s var(--ease);
   z-index: -1;
 }
 
@@ -59,14 +105,66 @@
   height: 300%;
 }
 
+/* Dynamic live section context badge inside expanded pill nav */
+.pill-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 0;
+  opacity: 0;
+  padding: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.72);
+  border-left: 1px solid transparent;
+  pointer-events: none;
+  transition:
+    max-width 0.48s var(--ease),
+    opacity 0.36s var(--ease),
+    padding 0.45s var(--ease),
+    margin-left 0.45s var(--ease),
+    border-color 0.45s var(--ease);
+}
+
+.pill-context::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #a8ff68;
+  box-shadow: 0 0 8px rgba(168, 255, 104, 0.75);
+}
+
+.pill-nav.is-scrolled .pill-context.has-label {
+  max-width: 180px;
+  opacity: 1;
+  margin-left: 2px;
+  padding: 4px 14px 4px 12px;
+  border-left-color: rgba(255, 255, 255, 0.14);
+}
+
 .pill-indicator {
-  position: absolute; top: 4px; left: 4px;
-  height: calc(100% - 8px);
-  width: var(--pw, 80px); border-radius: 999px;
-  background: #fff;
-  transform: translateX(var(--px, 0px));
-  transition: transform .6s var(--ease), width .6s var(--ease);
+  position: absolute;
+  top: var(--p-pad);
+  left: 0;
+  height: calc(100% - var(--p-pad) * 2);
+  width: var(--pw, 68px);
+  border-radius: 999px;
+  background: #ffffff;
+  transform: translate3d(var(--px, 3px), 0, 0);
+  transition: transform .48s var(--ease), width .48s var(--ease);
   z-index: 1;
+  pointer-events: none;
+}
+
+.pill-nav.is-morphing .pill-indicator {
+  transition: none !important;
 }
 
 @keyframes button-glow-pulse {
@@ -80,79 +178,99 @@
 
 /* Responsive Pill Nav */
 @media (max-width: 900px) {
-  .pill-nav { top: 16px; font-size: 12px; }
-  .pill-nav a { padding: 7px 11px; }
+  .pill-nav { top: 14px; font-size: 12px; }
+  .pill-nav a { padding: 6px 13px; }
+  .pill-nav.is-scrolled { top: 12px; font-size: 13px; }
+  .pill-nav.is-scrolled a { padding: 8px 18px; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .pill-nav {
     display: flex;
     top: auto;
-    bottom: 20px;
-    font-size: 11px;
+    bottom: 18px;
+    font-size: 11.5px;
     gap: 2px;
-    padding: 4px;
-    max-width: 95vw;
+    padding: 3px;
+    max-width: 94vw;
+  }
+  .pill-nav.is-scrolled {
+    top: auto;
+    bottom: 16px;
+    padding: 5px;
+    font-size: 12.5px;
   }
   .pill-nav a {
-    padding: 7px 10px;
+    padding: 7px 14px;
+  }
+  .pill-nav.is-scrolled a {
+    padding: 9px 18px;
+  }
+  .pill-context {
+    display: none;
   }
 }
 
+/* ─── GPU-Composited 5-Column Wipe Transition (Zero Layout Lag) ─── */
 .transition {
-  position: fixed; inset: 0; z-index: 999999;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
   pointer-events: none;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   height: 100vh;
   width: 100vw;
   opacity: 1 !important;
   transform: none !important;
-  visibility: visible;
-  transition: visibility 0s 1.2s;
+  visibility: hidden;
+  contain: strict;
 }
 
 .transition i {
   background: var(--transition-bg, #ffffff);
-  transform: translate3d(0, -105%, 0) scaleX(1.03);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, -104%, 0) scaleX(1.025);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+  backface-visibility: hidden;
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* State: fully cover viewport (used during entry load or exit wipe) */
+/* State: fully cover viewport immediately on entry */
 .transition.loading {
   visibility: visible !important;
   transition: none !important;
 }
 .transition.loading i {
-  transform: translate3d(0, 0, 0) scaleX(1.03) !important;
+  transform: translate3d(0, 0, 0) scaleX(1.025) !important;
   transition: none !important;
 }
 
-/* State: animate exit cover */
+/* State: fast exit wipe before tab navigation (~420ms total) */
 .transition.exit {
   visibility: visible !important;
   transition: none !important;
 }
 .transition.exit i {
-  transform: translate3d(0, 0, 0) scaleX(1.03) !important;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  transition-delay: calc(var(--d) * 40ms) !important;
+  transform: translate3d(0, 0, 0) scaleX(1.025) !important;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: calc(var(--d) * 20ms) !important;
 }
 
-/* State: animate reveal slide down */
+/* State: crisp reveal slide-down after navigation */
 .transition.reveal {
   visibility: hidden !important;
-  transition: visibility 0s 1.2s !important;
+  transition: visibility 0s 0.72s !important;
 }
 .transition.reveal i {
-  transform: translate3d(0, 105%, 0) scaleX(1.03) !important;
-  transition-delay: calc(var(--d) * 80ms) !important;
+  transform: translate3d(0, 104%, 0) scaleX(1.025) !important;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: calc(var(--d) * 36ms) !important;
 }
 
-/* ─── Footer Section ─── */
+/* ─── Footer Section (Used by Profile tab) ─── */
 footer {
   position: relative;
   min-height: 50svh;
@@ -316,4 +434,3 @@ footer h2 {
   .footer-inner { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
 }
-

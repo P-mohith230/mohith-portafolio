@@ -14,17 +14,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="wipe-transitions.css" />
-  <!-- Prefetch subpages for instant navigation -->
+  <!-- Instant background prerender/prefetch for Home tab -->
   <link rel="prefetch" href="index.html" />
-  <link rel="prefetch" href="projects.html" />
-  <link rel="prefetch" href="capabilities.html" />
+  <script type="speculationrules">
+  {
+    "prerender": [
+      { "urls": ["index.html"], "eagerness": "moderate" }
+    ]
+  }
+  </script>
 
-  <!-- GSAP & ScrollTrigger Libraries -->
+  <!-- GSAP, ScrollTrigger & Lenis (0.8x = 4/5 smooth scroll pace) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <style>
     /* Reset and Core Tokens */
@@ -56,12 +62,11 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       overflow-y: auto;
-      cursor: none;
     }
 
     a,
     button {
-      cursor: none;
+      cursor: pointer;
     }
 
     /* Hero Section Staircase Bouncing Balls Elements */
@@ -139,7 +144,7 @@
       margin-bottom: 4px;
       position: relative;
       overflow: hidden;
-      cursor: none;
+      cursor: default;
       transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), background-color 0.4s var(--ease);
       will-change: transform;
     }
@@ -200,7 +205,6 @@
       color: #ffffff;
       transition: color 0.4s var(--ease);
       display: inline-block;
-      cursor: none;
     }
 
     .spotlight-text.spotlight-active {
@@ -248,156 +252,166 @@
     }
 
     /* ═══════════════════════════════════════════════════════
-       WHAT I BRING — CLEAN UNCLIPPED SCROLL-DRIVEN PARALLAX
+       WHAT I BRING — HORIZONTAL TEXT SLIDE + PHYSICS & CHIPS
        ═══════════════════════════════════════════════════════ */
-    .bring-section {
-      width: 100vw;
-      height: 90vh;
-      padding: 5vh 0 6vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 6vh;
-      position: relative;
-      overflow: visible;
-      border-top: none;
-    }
-
-    .bring-header {
-      padding-left: 6vw;
-      z-index: 10;
-    }
-
-    .marquee-row {
+    #bringSection.hs {
+      --hs-bg: #000000;
+      --hs-fg: #fffce1;
+      --hs-line: rgba(255, 255, 255, 0.14);
+      --hs-sh: #0b0b0b;
+      --hs-tsh: rgba(0, 0, 0, 0.72);
       width: 100%;
-      overflow: visible;
-      white-space: nowrap;
-      margin-top: 7vh;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: var(--hs-bg);
+      color: var(--hs-fg);
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      border-block: 1px solid var(--hs-line);
     }
 
-    .marquee-track {
-      display: inline-flex;
+    #bringSection .bring-header-pin {
+      position: absolute;
+      top: 6vh;
+      left: 6vw;
+      z-index: 6;
+    }
+
+    #bringSection .track {
+      --fs: clamp(2.32rem, 6.72vw, 6.4rem);
+      flex: none;
+      display: flex;
       align-items: center;
+      gap: .28em;
       white-space: nowrap;
+      font-size: var(--fs);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      padding: 0 22vw 0 30vw;
       will-change: transform;
     }
 
-    .marquee-text {
-      font-size: clamp(2.5rem, 5vw, 4.5rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      white-space: nowrap;
+    #bringSection .track > * {
+      flex: none;
     }
 
-    .marquee-text.first-item {
-      padding-left: 100vw;
+    #bringSection .cm { margin-left: -.4em; }
+    #bringSection .t {
+      display: inline-block;
+      overflow: hidden;
+      padding: .1em .08em .2em 0;
+      margin: -.1em -.08em -.2em 0;
     }
-
-    /* Target Phrase Wrapper & Highlights */
-    .highlight-wrapper {
-      display: inline-flex;
-      align-items: center;
-      margin: 0 1.5vw;
+    #bringSection .ti {
+      display: inline-block;
+      will-change: transform;
+      text-shadow: .035em .05em 0 var(--hs-tsh);
+    }
+    #bringSection .w {
+      display: inline-block;
       position: relative;
     }
 
-    .target-phrase {
-      font-size: clamp(2.5rem, 5vw, 4.5rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      transition: all 0.4s var(--ease);
+    /* Block chip: flat colour, solid extruded shadow, top highlight */
+    #bringSection .chip {
       display: inline-block;
-      padding: 0 14px;
-      position: relative;
+      padding: .04em .26em .1em;
+      border-radius: .13em;
+      color: #0e100f;
+      letter-spacing: -.03em;
+      box-shadow: inset 0 .03em 0 rgba(255, 255, 255, .35), .055em .075em 0 var(--hs-sh);
+      transform-origin: 50% 60%;
+    }
+    #bringSection .g { background: linear-gradient(90deg, #0ae448, #abff84); }
+    #bringSection .p { background: #f6b5fa; }
+    #bringSection .o { background: #ff8709; }
+
+    #bringSection .stk {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: .775em;
+      line-height: 1;
+    }
+    #bringSection .stk .chip + .chip {
+      margin: -.22em 0 0 .7em;
     }
 
-    /* White Skewed Badge Highlight State */
-    .target-phrase.badge-active {
-      background: #ffffff;
-      color: #000000;
-      transform: skewX(-12deg);
-      box-shadow: 0 10px 35px rgba(255, 255, 255, 0.4);
-      border-radius: 4px;
-    }
-
-    .target-phrase.badge-active span {
-      display: inline-block;
-      transform: skewX(12deg);
-    }
-
-    /* Skewed Light Vibrant Orange Badge Highlight State for Shape 1 Target (with White Text) */
-    .target-phrase.orange-active {
-      background: #ff8800;
-      color: #ffffff;
-      transform: skewX(-12deg);
-      box-shadow: 0 10px 35px rgba(255, 136, 0, 0.6);
-      border-radius: 4px;
-    }
-
-    .target-phrase.orange-active span {
-      display: inline-block;
-      transform: skewX(12deg);
-    }
-
-    /* Skewed Bright Yellow Badge Highlight State with Stencil Cut Effect for Shape 4 Target */
-    .target-phrase.yellow-active {
-      background: #ffff00;
-      color: #000000;
-      transform: skewX(-12deg);
-      box-shadow: 0 10px 35px rgba(255, 255, 0, 0.8);
-      border-radius: 4px;
-      position: relative;
-    }
-
-    .target-phrase.yellow-active::after {
-      content: "";
+    /* Tilted gradient corner tag */
+    #bringSection .tag {
       position: absolute;
-      top: 50%;
-      left: -6%;
-      width: 112%;
-      height: 4px;
-      background: #000000;
-      transform: translateY(-50%) rotate(-3deg);
-      pointer-events: none;
-      box-shadow: 0 0 4px rgba(0,0,0,0.5);
+      z-index: 3;
+      right: -.22em;
+      bottom: calc(100% - .03em);
+      font-size: .5em;
+      line-height: 1.1;
+      padding: .14em .42em .2em;
+      border-radius: .26em;
+      color: #0e100f;
+      box-shadow: inset 0 .06em 0 rgba(255, 255, 255, .4), .1em .14em 0 var(--hs-sh);
+      transform-origin: 50% 60%;
     }
+    #bringSection .pu { background: linear-gradient(135deg, #e6b9f8, #7b5cf0); }
+    #bringSection .or { background: linear-gradient(135deg, #ff9a3c, #ffb6ee); }
 
-    .target-phrase.yellow-active span {
+    /* Shapes: .sh slot/trigger > .in flight > svg float+spin+squash */
+    #bringSection .sh {
       display: inline-block;
-      transform: skewX(12deg);
-    }
-
-    /* Electric Violet Color Shift State */
-    .target-phrase.violet-active {
-      color: #7300ff;
-      text-shadow: 0 0 30px rgba(115, 0, 255, 0.9);
-    }
-
-    /* Animatable Gem Objects */
-    .creative-shape {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 1.5vw;
-      vertical-align: middle;
       position: relative;
-      z-index: 20;
-      opacity: 1;
-      transform: scale(1);
-      will-change: transform, opacity;
+      width: var(--w);
+      height: 1em;
+    }
+    #bringSection .sh.off {
+      width: 0;
+      margin-right: -.28em;
+    }
+    #bringSection .sh .in {
+      position: absolute;
+      left: calc(var(--dx, 0) * 1em);
+      top: 50%;
+      width: var(--w);
+      margin-top: calc(var(--cy) * 1em - var(--w) * var(--ar) * .5);
+    }
+    #bringSection .sh svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      transform-origin: 50% 50%;
+    }
+    #bringSection .dr { stroke-dasharray: 1; }
+    #bringSection .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    #bringSection .bar {
+      position: absolute;
+      left: 6vw;
+      right: 6vw;
+      bottom: 7vh;
+      height: 2px;
+      background: var(--hs-line);
+    }
+    #bringSection .bar i {
+      display: block;
+      height: 100%;
+      background: var(--hs-fg);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
     }
 
-    .shape-svg {
-      width: clamp(3.2rem, 6.5vw, 5.5rem);
-      height: clamp(3.2rem, 6.5vw, 5.5rem);
-      filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.9));
-      transition: filter 0.4s ease;
-    }
-
-    .creative-shape:hover .shape-svg {
-      filter: drop-shadow(0 0 40px rgba(255, 255, 255, 1));
+    @media (prefers-reduced-motion: reduce) {
+      #bringSection.hs { height: auto; padding: 14vh 0 12vh; }
+      #bringSection .track { flex-wrap: wrap; white-space: normal; padding: 0 8vw; row-gap: .3em; }
+      #bringSection .bar { display: none; }
     }
 
     /* Strengths & Interests Split Section */
@@ -568,7 +582,7 @@
       font-size: 0.92rem;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.95);
-      cursor: none;
+      cursor: default;
       transform: skewX(-8deg);
       transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
       display: inline-flex;
@@ -651,35 +665,6 @@
       background: #000000 !important;
       box-shadow: 0 0 10px #000000 !important;
     }
-
-    /* Custom Cursor Elements */
-    .cursor-dot {
-      width: 8px;
-      height: 8px;
-      background-color: #ffffff;
-      border-radius: 50%;
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 9999;
-      mix-blend-mode: difference;
-      transition: transform 0.15s ease-out;
-    }
-
-    .cursor-ring {
-      width: 44px;
-      height: 44px;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      border-radius: 50%;
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 9998;
-      mix-blend-mode: difference;
-      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
-    }
   </style>
 </head>
 
@@ -690,23 +675,17 @@
     <i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i>
   </div>
 
-  <!-- Floating Pill Nav -->
-  <div class="pill-nav">
+  <!-- Dynamic 2-Tab Floating Pill Nav (Small at top -> Grows dynamically while scrolling) -->
+  <div class="pill-nav" id="pillNav" role="navigation" aria-label="Primary tabs">
     <span class="pill-indicator" aria-hidden="true"></span>
-    <a href="index.html" data-nav="top">Home</a>
-    <a href="projects.html" data-nav="projects">Projects</a>
-    <a href="capabilities.html" data-nav="capabilities">Capabilities</a>
+    <a href="index.html" data-nav="home">Home</a>
     <a href="profile.html" data-nav="profile" class="is-active">Profile</a>
-    <a href="#contact" data-nav="contact">Contact</a>
+    <span class="pill-context" id="pillContext" aria-hidden="true"></span>
   </div>
 
   <!-- Hero Section Bouncing Balls Elements -->
   <div id="yellowBouncingBall" class="hero-bouncing-ball ball-yellow"></div>
   <div id="orangeBouncingBall" class="hero-bouncing-ball ball-orange"></div>
-
-  <!-- Custom Cursor -->
-  <div class="cursor-dot" id="cursorDot"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
 
   <!-- SVG Sun Gradient Defs (Preserved Orange & Yellow Mix for Flower) -->
   <svg width="0" height="0" style="position:absolute;">
@@ -763,85 +742,27 @@
 
   </main>
 
-  <!-- What I Bring — Clean Unclipped Parallax Section -->
-  <section class="bring-section" id="bringSection">
+  <!-- What I Bring — Pinned GSAP Horizontal Text Slide + Physics Pile & Pendulum Chips -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gPink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#f9b6f9"/><stop offset="1" stop-color="#e5188f"/></linearGradient>
+      <linearGradient id="gGreen" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="0"><stop offset="0" stop-color="#c8ff9a"/><stop offset=".5" stop-color="#0ae448"/><stop offset="1" stop-color="#00c9a0"/></linearGradient>
+      <linearGradient id="gCyan" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#22c8ee"/><stop offset="1" stop-color="#f7b7f7"/></linearGradient>
+      <linearGradient id="gPurple" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#d9a7f5"/><stop offset="1" stop-color="#7b5cf0"/></linearGradient>
+      <linearGradient id="gOrange" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ff5fa8"/></linearGradient>
+      <linearGradient id="gLime" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0"><stop offset="0" stop-color="#0ae448"/><stop offset="1" stop-color="#c8ff9a"/></linearGradient>
+    </defs>
+  </svg>
 
-    <div class="bring-header">
+  <section class="hs" id="bringSection" aria-label="What I Bring">
+    <div class="bring-header-pin">
       <div class="badge-skew magnetic-badge">
         <span>What I Bring</span>
       </div>
     </div>
-
-    <div class="marquee-row">
-      <div class="marquee-track" id="fullScrollTrack">
-        <span class="marquee-text spotlight-text first-item">I don't just learn technologies — I focus on</span>
-        
-        <!-- Target Group 1: 6-Petal Flower 🌸 (Preserved Orange-Yellow Mix) + 'understanding problems' -->
-        <span class="highlight-wrapper" id="group1">
-          <span class="creative-shape" id="shape1">
-            <svg class="shape-svg" viewBox="0 0 24 24" fill="url(#sunGrad1)" style="filter: drop-shadow(0 0 25px rgba(255, 119, 0, 0.9));">
-              <g transform="translate(12,12)">
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" />
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" transform="rotate(60)" />
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" transform="rotate(120)" />
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" transform="rotate(180)" />
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" transform="rotate(240)" />
-                <path d="M0,-11 C2.5,-6.5 2.5,-3 0,0 C-2.5,-3 -2.5,-6.5 0,-11 Z" transform="rotate(300)" />
-                <circle cx="0" cy="0" r="2.8" fill="#ffffff" />
-              </g>
-            </svg>
-          </span>
-          <span class="target-phrase" id="phrase1"><span>understanding problems</span></span>
-        </span>
-
-        <span class="marquee-text spotlight-text">, designing solutions, and building</span>
-
-        <!-- Target Group 4: Bright Yellow Right Arrow ➔ + 'create value' -->
-        <span class="highlight-wrapper" id="group4">
-          <span class="creative-shape" id="shape4" style="margin-left: 1.5vw;">
-            <svg class="shape-svg" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 0 25px rgba(255, 255, 0, 0.9));">
-              <path d="M4 12H20M13 5L20 12L13 19" stroke="#ffff00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="marquee-text spotlight-text" style="margin-right: 1.5vw;">systems that</span>
-          <span class="target-phrase" id="phrase4"><span>create value</span></span>
-        </span>
-
-        <span class="marquee-text spotlight-text"> — My approach</span>
-
-        <!-- Target Group 2: Starburst + 'combines technical knowledge' -->
-        <span class="highlight-wrapper" id="group2">
-          <span class="creative-shape" id="shape2">
-            <svg class="shape-svg" viewBox="0 0 24 24" style="filter: drop-shadow(0 0 25px rgba(115, 0, 255, 1));">
-              <defs>
-                <linearGradient id="gemGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="40%" stop-color="#c084fc" />
-                  <stop offset="100%" stop-color="#7300ff" />
-                </linearGradient>
-              </defs>
-              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="url(#gemGrad2)" />
-            </svg>
-          </span>
-          <span class="target-phrase" id="phrase2">combines technical knowledge</span>
-        </span>
-
-        <span class="marquee-text spotlight-text">,</span>
-
-        <!-- Target Group 3: Hexagon + 'analytical thinking' -->
-        <span class="highlight-wrapper" id="group3">
-          <span class="creative-shape" id="shape3">
-            <svg class="shape-svg" viewBox="0 0 24 24">
-              <path d="M12 2L21.5 7.5V18.5L12 24L2.5 18.5V7.5L12 2Z" fill="#ffffff" stroke="#ffffff" stroke-width="0.5" />
-            </svg>
-          </span>
-          <span class="target-phrase" id="phrase3"><span>analytical thinking</span></span>
-        </span>
-
-        <span class="marquee-text spotlight-text">, and product-oriented execution.</span>
-      </div>
-    </div>
-
+    <p class="sr">I don’t just learn technologies — I focus on understanding problems, designing solutions, and building systems that create value — My approach combines technical knowledge, analytical thinking, and product-oriented execution.</p>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <div class="bar"><i></i></div>
   </section>
 
   <!-- Strengths & Interests Section -->
@@ -940,29 +861,6 @@
 
   <script>
     gsap.registerPlugin(ScrollTrigger);
-
-    /* ═══════════════════════════════════════════════════════
-       CUSTOM CURSOR TRACKING
-       ═══════════════════════════════════════════════════════ */
-    const cursorDot = document.getElementById('cursorDot');
-    const cursorRing = document.getElementById('cursorRing');
-
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-
-    const dotToX = gsap.quickTo(cursorDot, "x", { duration: 0.1, ease: "power2.out" });
-    const dotToY = gsap.quickTo(cursorDot, "y", { duration: 0.1, ease: "power2.out" });
-    const ringToX = gsap.quickTo(cursorRing, "x", { duration: 0.25, ease: "power2.out" });
-    const ringToY = gsap.quickTo(cursorRing, "y", { duration: 0.25, ease: "power2.out" });
-
-    window.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dotToX(mouseX - 4);
-      dotToY(mouseY - 4);
-      ringToX(mouseX - 22);
-      ringToY(mouseY - 22);
-    });
 
     /* ═══════════════════════════════════════════════════════
        HERO STAIRCASE BOUNCING BALLS PHYSICS ANIMATION
@@ -1152,11 +1050,6 @@
       badge.addEventListener('mouseleave', () => {
         badgeToX(0);
         badgeToY(0);
-        gsap.to(cursorRing, { scale: 1.0, duration: 0.3 });
-      });
-
-      badge.addEventListener('mouseenter', () => {
-        gsap.to(cursorRing, { scale: 1.5, duration: 0.3 });
       });
     });
 
@@ -1182,149 +1075,290 @@
         el.addEventListener('pointerleave', () => {
           el.classList.remove('spotlight-active');
         });
-
-        el.addEventListener('mouseenter', () => gsap.to(cursorRing, { scale: 1.4, duration: 0.3 }));
-        el.addEventListener('mouseleave', () => gsap.to(cursorRing, { scale: 1.0, duration: 0.3 }));
       });
     }
     initSpotlight();
 
     /* ═══════════════════════════════════════════════════════
-       SCROLL-DRIVEN PARALLAX & ARROW ATTACK ANIMATION
+       WHAT I BRING — HORIZONTAL TEXT-SLIDE · GSAP + PHYSICS
        ═══════════════════════════════════════════════════════ */
-    const track = document.getElementById('fullScrollTrack');
-
     function setupFullScroll() {
-      const totalWidth = track.scrollWidth - window.innerWidth + 300;
+      const stage = document.getElementById('bringSection');
+      const track = document.getElementById('track');
+      if (!stage || !track) return;
 
-      // Ambient 3D spins
-      gsap.to('#shape1 .shape-svg', { rotation: 360, repeat: -1, duration: 8, ease: 'none' });
-      gsap.to('#shape2 .shape-svg', { rotation: 360, repeat: -1, duration: 6, ease: 'none' });
-      gsap.to('#shape3 .shape-svg', { rotationZ: -360, repeat: -1, duration: 5, ease: 'none' });
+      const SH = {
+        person: ['0 0 100 100', '<g fill="url(#gPurple)"><circle cx="50" cy="30" r="20"/><path d="M12 94C12 62 30 54 50 54C70 54 88 62 88 94Z"/></g>', 0],
+        ring: ['0 0 100 100', '<circle cx="50" cy="50" r="34" fill="none" stroke="url(#gCyan)" stroke-width="16"/>', 0],
+        hour: ['0 0 100 100', '<path d="M20 8H80L50 50L80 92H20L50 50Z" fill="url(#gPurple)"/>', 180],
+        diamond: ['0 0 100 100', '<path d="M50 4L96 50L50 96L4 50Z" fill="url(#gOrange)"/>', 90],
+        bez: ['0 0 160 100', '<g stroke="currentColor" fill="none"><line class="l1" stroke-dasharray="3 4" stroke-width="2" opacity=".55"/><line class="l2" stroke-dasharray="3 4" stroke-width="2" opacity=".55"/><path class="cv" stroke-width="4" stroke-linecap="round"/></g><rect class="r1" width="16" height="16" fill="#abff84"/><rect class="r2" width="16" height="16" fill="#abff84"/><circle class="c1" r="6" fill="#0ae448"/><circle class="c2" r="6" fill="#0ae448"/>', 0],
+        ast: ['0 0 100 100', '<g stroke="url(#gOrange)" stroke-width="12" stroke-linecap="round"><path d="M50 8V92"/><path d="M14 29L86 71"/><path d="M14 71L86 29"/></g>', 360],
+        moon: ['0 0 100 100', '<path d="M14 34A38 38 0 1 0 86 34" fill="none" stroke="url(#gPink)" stroke-width="15" stroke-linecap="round"/>', -120],
+        gear: ['0 0 100 100', `<g fill="url(#gPurple)"><path fill-rule="evenodd" d="M50 20a30 30 0 1 0 .01 0ZM50 38a12 12 0 1 1-.01 0Z"/>${[...Array(8)].map((_, n) => `<rect x="43" y="6" width="14" height="20" rx="4" transform="rotate(${n * 45} 50 50)"/>`).join('')}</g>`, 0],
+        net: ['0 0 100 100', '<path d="M18 72L48 26L84 58L54 86ZM48 26L54 86" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none" opacity=".55"/><circle class="n" cx="18" cy="72" r="10" fill="url(#gLime)"/><circle class="n" cx="48" cy="26" r="10" fill="url(#gPink)"/><circle class="n" cx="84" cy="58" r="10" fill="url(#gCyan)"/><circle class="n" cx="54" cy="86" r="10" fill="url(#gOrange)"/>', 0],
+        lens: ['0 0 100 100', '<circle cx="42" cy="42" r="26" fill="none" stroke="url(#gCyan)" stroke-width="12"/><path d="M63 63L88 88" stroke="url(#gOrange)" stroke-width="14" stroke-linecap="round"/><path d="M30 38A14 14 0 0 1 40 29" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>', 0],
+        bars: ['0 0 100 100', '<rect class="b" x="12" y="62" width="20" height="28" rx="4" fill="url(#gPink)"/><rect class="b" x="40" y="40" width="20" height="50" rx="4" fill="url(#gLime)"/><rect class="b" x="68" y="14" width="20" height="76" rx="4" fill="url(#gOrange)"/>', 0],
+        cluster: ['20 40 252 240', '<defs><linearGradient id="gDm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c8ff9a"/><stop offset=".5" stop-color="#0ae448"/><stop offset="1" stop-color="#00c9a0"/></linearGradient><linearGradient id="gFl" gradientUnits="userSpaceOnUse" x1="97" y1="68" x2="203" y2="174"><stop offset="0" stop-color="#f9b6f9"/><stop offset="1" stop-color="#e5188f"/></linearGradient><linearGradient id="gRg" gradientUnits="userSpaceOnUse" x1="34" y1="52" x2="82" y2="100"><stop offset="0" stop-color="#22c8ee"/><stop offset="1" stop-color="#f7b7f7"/></linearGradient><linearGradient id="gHg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a7f5"/><stop offset="1" stop-color="#7b5cf0"/></linearGradient><linearGradient id="gDi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ff5fa8"/></linearGradient></defs><mask id="mDome">' + [...Array(11)].map((_, n) => `<rect class="cs" x="${40 + n * 20}" y="150" width="20.6" height="140" fill="#fff"/>`).join('') + '</mask><path class="p-dome" d="M40 280A110 110 0 0 1 260 280Z" fill="url(#gDm)" mask="url(#mDome)"/><path class="p-rim" d="M40 280A110 110 0 0 1 260 280" fill="none" stroke="#0ae448" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><g class="p-flower" fill="url(#gFl)"><circle cx="126" cy="97" r="29"/><circle cx="174" cy="97" r="29"/><circle cx="126" cy="145" r="29"/><circle cx="174" cy="145" r="29"/></g><circle class="p-ring" cx="58" cy="76" r="18" fill="none" stroke="url(#gRg)" stroke-width="12"/><path class="p-hour" d="M26 164H54L40 182L54 200H26L40 182Z" fill="url(#gHg)"/><path class="p-dia" d="M252 132L265 145L252 158L239 145Z" fill="url(#gDi)"/>', 0]
+      };
 
-      // Main horizontal track scroll animation
-      const mainTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#bringSection',
-          start: 'top top',
-          end: '+=4200',
-          pin: true,
-          scrub: 1.5,
-          onUpdate: () => {
-            checkParabolicGemArc('#group1', '#shape1', '#phrase1', 'orange', 0.82, 'up');
-            checkArrowAttack('#group4', '#shape4', '#phrase4', 0.84);
-            checkParabolicGemArc('#group2', '#shape2', '#phrase2', 'violet', 0.86, 'down');
-            checkParabolicGemArc('#group3', '#shape3', '#phrase3', 'badge', 0.88, 'up');
-          }
+      const C = [
+        { s: 'cluster', w: 5, cy: .4, gap: .5 },
+        { stk: ['About me', 'That’s right, builder'], cols: ['p', 'o'], fs: .525 },
+        "I don’t just learn", { s: 'gear', w: 1.15, cy: -1.7, dx: -3.4 }, { c: 'g', t: 'technologies', r: -4, tag: { t: 'learn', k: 'pu', r: 9 } }, { s: 'person', w: .55, cy: 0 }, "— I focus on",
+        { s: 'ring', w: .95, cy: -1.9, dx: .3 }, { c: 'p', t: 'understanding problems', r: 3, a: ',', tag: { t: 'solve', k: 'or', r: -8 } }, { s: 'hour', w: .5, cy: 0 },
+        { c: 'o', t: 'designing solutions', r: -3, a: ',' }, { s: 'diamond', w: .5, cy: 0 }, "and building", { s: 'net', w: 1.45, cy: 1.55, dx: -3.7 }, { c: 'g', t: 'systems', r: 4, tag: { t: 'build', k: 'or', r: 10 } }, "that",
+        { s: 'bez', w: 1.8, cy: -1.8, dx: .2 }, { c: 'p', t: 'create value', r: -2, tag: { t: 'impact', k: 'pu', r: -9 } }, { s: 'ast', w: .85, cy: 1.5, dx: -1.5 }, "— My approach combines",
+        { stk: ['technical', 'knowledge'], a: ',' }, { s: 'lens', w: 1.15, cy: -1.85, dx: .1 }, { stk: ['analytical', 'thinking'], cols: ['o', 'p'], a: ',' }, { s: 'moon', w: 1.3, cy: 1.8, dx: -1.6 },
+        "and", { s: 'bars', w: 1.3, cy: -2.1, dx: .2 }, { c: 'o', t: 'product-oriented execution', r: 3, a: '.', tag: { t: 'ship it', k: 'pu', r: 8 } }
+      ];
+
+      if (!track.childNodes.length) {
+        const el = h => { const d = document.createElement('div'); d.innerHTML = h; return d.firstChild; };
+        C.forEach(i => {
+          if (i.sp) track.append(el(`<span style="width:${i.sp}vw;height:1px"></span>`));
+          else if (typeof i === 'string') i.split(' ').forEach(w => track.append(el(`<span class="t"><span class="ti">${w}</span></span>`)));
+          else if (i.s) { const v = SH[i.s][0].split(' '); track.append(el(`<span class="sh${i.dx !== undefined ? ' off' : ''}" data-k="${i.s}" data-cy="${i.cy}" style="--w:${i.w}em;--cy:${i.cy};${i.gap ? `margin-right:${i.gap}em;` : ''}--dx:${i.dx || 0};--ar:${v[3] / v[2]}"><span class="in"><svg viewBox="${SH[i.s][0]}" aria-hidden="true">${SH[i.s][1]}</svg></span></span>`)); }
+          else if (i.stk) track.append(el(`<span class="w"><span class="stk" style="font-size:${i.fs || .775}em">${i.stk.map((s, j) => `<span class="chip ${(i.cols || ['g', 'p'])[j]}" data-r="${j ? -3 : -6}">${s}</span>`).join('')}</span></span>`), ...(i.a ? [el(`<span class="t cm"><span class="ti">${i.a}</span></span>`)] : []));
+          else track.append(el(`<span class="w"><span class="chip ${i.c}" data-r="${i.r}">${i.t}</span>${i.tag ? `<span class="tag ${i.tag.k}" data-r="${i.tag.r}">${i.tag.t}</span>` : ''}${i.a || ''}</span>`));
+        });
+      }
+
+      ScrollTrigger.config({ ignoreMobileResize: true });
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        let lenis = null;
+        if (window.Lenis) {
+          lenis = new Lenis({
+            lerp: 0.105,
+            wheelMultiplier: 0.8,
+            touchMultiplier: 0.9,
+            smoothWheel: true
+          });
+          window.__lenis = lenis;
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((t) => lenis.raf(t * 1000));
+          gsap.ticker.lagSmoothing(0);
         }
-      });
+        const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        const scrollSpan = () => Math.round(dist() * 1.22);
+        const em = () => parseFloat(getComputedStyle(track).fontSize);
 
-      mainTl.fromTo(track, { x: 0 }, { x: -totalWidth, ease: 'none' }, 0);
-    }
-
-    const activeGroups = {};
-
-    /* Dedicated Straight Horizontal Arrow Attack Function for Shape 4 */
-    function checkArrowAttack(groupSel, shapeSel, phraseSel, threshold) {
-      const group = document.querySelector(groupSel);
-      const shape = document.querySelector(shapeSel);
-      const phrase = document.querySelector(phraseSel);
-      if (!group || !shape || !phrase) return;
-
-      const rect = group.getBoundingClientRect();
-      const triggerX = window.innerWidth * threshold;
-
-      if (rect.left <= triggerX && !activeGroups[groupSel]) {
-        activeGroups[groupSel] = true;
-
-        const shapeRect = shape.getBoundingClientRect();
-        const phraseRect = phrase.getBoundingClientRect();
-        const textCenterOffset = (phraseRect.left + phraseRect.width / 2) - (shapeRect.left + shapeRect.width / 2);
-
-        const attackTl = gsap.timeline();
-
-        // High-speed straight horizontal attack thrust straight into text center!
-        attackTl.fromTo(shape,
-          { opacity: 1, scale: 1, x: 0, y: 0 },
-          { x: textCenterOffset, y: 0, duration: 0.45, ease: 'power3.in' }
-        )
-        // Impact attack recoil slam & highlight trigger
-        .to(shape, {
-          scale: 1.35,
-          duration: 0.1,
-          yoyo: true,
-          repeat: 1,
-          onComplete: () => {
-            phrase.classList.add('yellow-active');
-            gsap.to(shape, { scale: 0, opacity: 0, duration: 0.25, ease: 'power2.in' });
+        // A. Master pinned horizontal slide (calmer 5->4 scroll travel)
+        const slide = gsap.to(track, {
+          x: () => -dist(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: stage,
+            start: 'top top',
+            end: () => '+=' + scrollSpan(),
+            pin: true,
+            scrub: 1.1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true
           }
         });
 
-      } else if (rect.left > triggerX && activeGroups[groupSel]) {
-        activeGroups[groupSel] = false;
-        gsap.killTweensOf(shape);
-        gsap.set(shape, { opacity: 1, scale: 1, x: 0, y: 0 });
-        phrase.classList.remove('yellow-active');
-      }
-    }
-
-    /* Parabolic Semi-Circular Arc Jump Function for Shapes 1, 2 & 3 */
-    function checkParabolicGemArc(groupSel, shapeSel, phraseSel, type, threshold, arcDir = 'up') {
-      const group = document.querySelector(groupSel);
-      const shape = document.querySelector(shapeSel);
-      const phrase = document.querySelector(phraseSel);
-      if (!group || !shape || !phrase) return;
-
-      const rect = group.getBoundingClientRect();
-      const triggerX = window.innerWidth * threshold;
-
-      if (rect.left <= triggerX && !activeGroups[groupSel]) {
-        activeGroups[groupSel] = true;
-
-        const shapeRect = shape.getBoundingClientRect();
-        const phraseRect = phrase.getBoundingClientRect();
-        const textCenterOffset = (phraseRect.left + phraseRect.width / 2) - (shapeRect.left + shapeRect.width / 2);
-        
-        const duration = 0.75;
-        const targetY = arcDir === 'down' ? 140 : -140;
-
-        // 1. Continuous smooth horizontal forward glide across phrase center
-        gsap.fromTo(shape,
-          { opacity: 1, scale: 1, x: 0 },
-          { x: textCenterOffset, duration: duration, ease: 'sine.inOut' }
-        );
-
-        // 2. Buttery-smooth semi-circular parabolic vertical arc (sine curve)
-        gsap.fromTo(shape,
-          { y: 0 },
-          { 
-            y: targetY, 
-            duration: duration * 0.5, 
-            ease: 'sine.out',
-            yoyo: true,
-            repeat: 1,
-            onComplete: () => {
-              // 3. Landing impact triggers phrase highlight!
-              if (type === 'orange') {
-                phrase.classList.add('orange-active');
-              } else if (type === 'badge') {
-                phrase.classList.add('badge-active');
-              } else if (type === 'violet') {
-                phrase.classList.add('violet-active');
-              }
-
-              // 4. Seamless fade out upon landing!
-              gsap.to(shape, { scale: 0, opacity: 0, duration: 0.3, ease: 'power2.in' });
-            }
+        gsap.to('#bringSection .bar i', {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: stage,
+            start: 'top top',
+            end: () => '+=' + scrollSpan(),
+            scrub: true
           }
-        );
+        });
 
-      } else if (rect.left > triggerX && activeGroups[groupSel]) {
-        // Reset state cleanly when scrolled backward
-        activeGroups[groupSel] = false;
-        gsap.killTweensOf(shape);
-        gsap.set(shape, { opacity: 1, scale: 1, x: 0, y: 0 });
-        phrase.classList.remove('orange-active', 'yellow-active', 'badge-active', 'violet-active');
+        const ct = { containerAnimation: slide };
+        const pop = (tl, trg, pct) => {
+          const here = trg.getBoundingClientRect().left < window.innerWidth * pct / 100;
+          const cb = { onEnter: () => tl.timeScale(1).play(), onLeaveBack: () => tl.timeScale(2.5).reverse() };
+          ScrollTrigger.create(here ? { trigger: stage, start: 'top 55%', ...cb } : { ...ct, trigger: trg, start: `left ${pct}%`, ...cb });
+        };
+
+        // D. Words scrubbed entrances
+        const WV = [
+          { yPercent: 115 },
+          { yPercent: -115 },
+          { xPercent: -70, autoAlpha: 0 },
+          { xPercent: 70, autoAlpha: 0 },
+          { scale: .6, yPercent: 40, autoAlpha: 0, transformOrigin: '50% 100%' }
+        ];
+        gsap.utils.toArray('#bringSection .t').forEach((t, i) => {
+          gsap.from(t.firstChild, {
+            ...WV[i % 5],
+            ease: 'power2.out',
+            scrollTrigger: { ...ct, trigger: t, start: 'left 105%', end: 'left 68%', scrub: true }
+          });
+        });
+
+        // E. Chips + bouncing corner tags + idle sway
+        const CV = [
+          { scale: .55, yPercent: 55, autoAlpha: 0, ease: 'back.out(2)' },
+          { xPercent: 55, autoAlpha: 0, ease: 'power4.out' },
+          { yPercent: -150, autoAlpha: 0, ease: 'bounce.out' },
+          { scale: .3, rotation: -8, autoAlpha: 0, ease: 'elastic.out(1,.6)' }
+        ];
+        const swing = [];
+        gsap.utils.toArray('#bringSection .w').forEach((w, n) => {
+          const chips = w.querySelectorAll('.chip');
+          const tg = w.querySelector('.tag');
+          chips.forEach((c, i) => {
+            const r = +c.dataset.r;
+            const st = { idle: 0, sw: 0, om: 0 };
+            gsap.set(c, { rotation: r });
+            gsap.to(st, { idle: (n % 2 ? -1.6 : 1.6), duration: 2.4 + i * .4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            swing.push({ c, r, st, k: 46 + ((n * 7 + i * 5) % 24), d: 4.2 + ((n + i) % 3) * .6 });
+          });
+          const tl = gsap.timeline({ paused: true })
+            .from(w, { ...CV[n % 4], duration: .95 })
+            .from(chips, { yPercent: 45, duration: .7, stagger: .1, ease: 'power3.out' }, .05);
+          if (tg) {
+            const r = +tg.dataset.r;
+            tl.fromTo(tg, { y: -70, scale: 0, rotation: r + 40, autoAlpha: 0 }, { y: 0, scale: 1, rotation: r, autoAlpha: 1, duration: .9, ease: 'bounce.out' }, .45);
+          }
+          pop(tl, w, 88);
+        });
+
+        // E2. Pendulum physics (runs only while #bringSection is near/in viewport -> 0% offscreen CPU!)
+        let px = gsap.getProperty(track, 'x'), vel = 0, stageVisible = false;
+        const swingTick = (_, ms) => {
+          if (!stageVisible) return;
+          const dt = Math.min(ms, 34) / 1000;
+          if (!dt) return;
+          const x = gsap.getProperty(track, 'x');
+          vel += ((x - px) / dt - vel) * Math.min(1, dt * 12);
+          px = x;
+          const tgt = Math.max(-10, Math.min(10, vel * .0042));
+          swing.forEach(o => {
+            const s = o.st;
+            s.om += (o.k * (tgt - s.sw) - o.d * s.om) * dt;
+            s.sw += s.om * dt;
+            gsap.set(o.c, { rotation: o.r + s.idle + s.sw });
+          });
+        };
+        gsap.ticker.add(swingTick);
+
+        const stageIo = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            stageVisible = entry.isIntersecting;
+            if (stageVisible) px = gsap.getProperty(track, 'x');
+          });
+        }, { rootMargin: '250px 0px 250px 0px' });
+        stageIo.observe(stage);
+
+        // F1. Opening pile real-time gravity & curtain arc reveal
+        const PH = { G: 3000, vmax: 1100, dz: .5 };
+        const mk = (q, ctr, o) => ({ el: stage.querySelector(q), ctr, ...o });
+        const bodies = [
+          mk('.p-flower', [150, 121], { h: -330, x0: 16, w0: -240, d: .3, k: 2200, c: 30, sq: .0022 }),
+          mk('.p-ring', [58, 76], { h: -300, x0: -34, w0: 420, d: .4, k: 560, c: 15, sq: .0011 }),
+          mk('.p-hour', [40, 182], { h: -340, x0: -12, w0: -520, d: .52, k: 560, c: 15, sq: .0011 }),
+          mk('.p-dia', [252, 145], { h: -320, x0: 30, w0: 380, d: .62, k: 560, c: 15, sq: .0011 })
+        ];
+        bodies.forEach(b => b.el && gsap.set(b.el, { svgOrigin: b.ctr.join(' ') }));
+
+        const sweep = gsap.timeline({ paused: true })
+          .fromTo('#bringSection .p-rim', { strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, 0)
+          .fromTo('#mDome .cs', { attr: { width: 0 } }, { attr: { width: 20.6 }, duration: .5, ease: 'power2.out', stagger: .04 }, .12)
+          .to('#bringSection .p-rim', { opacity: 0, duration: .4, ease: 'power1.in' }, .7);
+
+        const draw = () => bodies.forEach(b => {
+          if (!b.el) return;
+          const pen = Math.max(0, b.y);
+          const st = b.vy > 0 && b.y < 0 ? Math.min(.1, b.vy / 10000) : 0;
+          const q = Math.min(.22, pen * b.sq);
+          gsap.set(b.el, { x: b.x, y: b.y, rotation: b.a, scaleY: 1 - q + st, scaleX: 1 + q * .6 - st * .5 });
+        });
+
+        const reset = () => {
+          sweep.pause(0);
+          bodies.forEach(b => Object.assign(b, { y: b.h, vy: 0, x: b.x0, vx: 0, a: 0, av: b.w0, t: -b.d, hit: 0 }));
+          draw();
+        };
+
+        const step = (_, ms) => {
+          const dt = Math.min(ms, 34) / 1000;
+          let busy = 0;
+          bodies.forEach(b => {
+            b.t += dt;
+            if (b.t < 0) { busy = 1; return; }
+            const pen = b.y;
+            b.vy += (pen > 0 ? -(b.k * pen + b.c * b.vy) : pen < -PH.dz ? PH.G : 0) * dt;
+            b.vy = Math.min(b.vy, PH.vmax);
+            b.y += b.vy * dt;
+            if (pen > 0 && !b.hit) { b.hit = 1; b.a = ((b.a + 180) % 360 + 360) % 360 - 180; b.av += (Math.random() - .5) * 240; }
+            b.av += (-(b.hit ? 240 : 0) * b.a - (b.hit ? 9 : .4) * b.av) * dt;
+            b.a += b.av * dt;
+            b.vx += (-(b.hit ? 220 : 34) * b.x - (b.hit ? 24 : 9) * b.vx) * dt;
+            b.x += b.vx * dt;
+            if (b.hit && Math.abs(pen) < .6 && Math.abs(b.vy) < 30 && Math.abs(b.a) < .15 && Math.abs(b.av) < 3 && Math.abs(b.x) < .15 && Math.abs(b.vx) < 3) {
+              Object.assign(b, { y: 0, vy: 0, a: 0, av: 0, x: 0, vx: 0 });
+            } else {
+              busy = 1;
+            }
+          });
+          draw();
+          if (!busy) gsap.ticker.remove(step);
+        };
+
+        const run = on => { gsap.ticker.remove(step); if (on) gsap.ticker.add(step); };
+        reset();
+        ScrollTrigger.create({
+          trigger: stage,
+          start: 'top 70%',
+          onEnter: () => { reset(); sweep.play(0); run(1); },
+          onLeaveBack: () => { run(0); reset(); }
+        });
+
+        // F2. Shapes on the line + bezier curve morph
+        const FX = { gear: { spinIn: -300, dir: -1 }, net: { ex: 3, dir: -1 }, lens: { ex: -3, dir: 1 }, bars: { ex: -2.2, dir: 1 } };
+        gsap.utils.toArray('#bringSection .sh:not([data-k="cluster"])').forEach((sh, i) => {
+          const inn = sh.firstChild, svg = inn.firstChild, k = sh.dataset.k, spin = SH[k][2], fx = FX[k] || {}, dir = fx.dir || ((+sh.dataset.cy) < 0 ? -1 : 1), off = sh.classList.contains('off');
+          gsap.set(inn, { autoAlpha: 0 });
+          const tl = gsap.timeline({ paused: true }).fromTo(inn, { scale: .3, autoAlpha: 0, rotation: fx.spinIn || 0 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: fx.spinIn ? 1.3 : .9, ease: fx.spinIn ? 'power3.out' : 'back.out(1.7)' });
+          if (fx.ex) tl.fromTo(svg, { x: () => fx.ex * em() }, { x: 0, duration: 1.2, ease: 'power3.out' }, 0);
+          if (k === 'bars') tl.from(svg.querySelectorAll('.b'), { scaleY: 0, transformOrigin: '50% 100%', duration: .7, stagger: .12, ease: 'back.out(1.6)' }, .25);
+          pop(tl, sh, 94);
+          if (off) gsap.fromTo(inn, { x: () => -dir * em() * .9 }, { x: () => dir * em() * .9, ease: 'sine.inOut', scrollTrigger: { ...ct, trigger: sh, start: 'left right', end: 'right left', scrub: true, invalidateOnRefresh: true } });
+          gsap.to(svg, { y: (i % 2 ? -1 : 1) * 8, duration: 2.2 + i * .17, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+          if (k === 'gear') gsap.to(svg, { rotation: 360, duration: 14, repeat: -1, ease: 'none' });
+          if (k === 'lens') {
+            gsap.to(svg, { xPercent: 16, duration: 2.7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            gsap.fromTo(svg, { rotation: -12 }, { rotation: 12, duration: 3.1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+          }
+          if (k === 'net') gsap.to(svg.querySelectorAll('.n'), { scale: 1.3, duration: .9, repeat: -1, yoyo: true, stagger: .22, ease: 'sine.inOut' });
+          if (spin && off) gsap.fromTo(svg, { rotation: -spin / 2 }, { rotation: spin / 2, ease: 'none', scrollTrigger: { ...ct, trigger: sh, start: 'left right', end: 'right left', scrub: true } });
+          if (k === 'ast' || k === 'moon') gsap.fromTo(svg, { scale: 1, autoAlpha: 1 }, { scale: .15, autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { ...ct, trigger: sh, start: 'left 22%', end: 'left -2%', scrub: true } });
+          if (k === 'bez') {
+            const A = [20, 85, 70, 85, 90, 15, 140, 15], B = [20, 18, 20, 92, 140, 92, 140, 18], q = n => svg.querySelector(n), st = { t: 0 };
+            const set = (n, o) => Object.entries(o).forEach(([a, v]) => q(n).setAttribute(a, v));
+            const drawBez = () => {
+              const p = A.map((a, j) => a + (B[j] - a) * st.t);
+              set('.cv', { d: `M${p[0]} ${p[1]}C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}` });
+              set('.l1', { x1: p[0], y1: p[1], x2: p[2], y2: p[3] });
+              set('.l2', { x1: p[6], y1: p[7], x2: p[4], y2: p[5] });
+              set('.r1', { x: p[0] - 8, y: p[1] - 8 });
+              set('.r2', { x: p[6] - 8, y: p[7] - 8 });
+              set('.c1', { cx: p[2], cy: p[3] });
+              set('.c2', { cx: p[4], cy: p[5] });
+            };
+            drawBez();
+            gsap.to(st, { t: 1, ease: 'power2.inOut', onUpdate: drawBez, scrollTrigger: { ...ct, trigger: sh, start: 'left 85%', end: 'left 25%', scrub: true } });
+          }
+        });
+
+        return () => {
+          if (lenis) lenis.destroy();
+          stageIo.disconnect();
+          gsap.ticker.remove(swingTick);
+          gsap.ticker.remove(step);
+        };
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
       }
     }
 
@@ -1395,11 +1429,6 @@
         tag.addEventListener('mouseleave', () => {
           tagToX(0);
           tagToY(0);
-          gsap.to(cursorRing, { scale: 1.0, duration: 0.3 });
-        });
-
-        tag.addEventListener('mouseenter', () => {
-          gsap.to(cursorRing, { scale: 1.4, duration: 0.3 });
         });
       });
 
@@ -1434,152 +1463,146 @@
     }
 
     /* ═══════════════════════════════════════════════════════
-       SHARED TRANSITIONS & PILL NAV INITIALIZATION
+       SHARED TRANSITIONS & DYNAMIC 2-TAB PILL NAV INITIALIZATION
        ═══════════════════════════════════════════════════════ */
-    function initPillNavIndicator() {
-      const pillNav = document.querySelector(".pill-nav");
-      const pillIndicator = document.querySelector(".pill-indicator");
-      const activeLink = document.querySelector(".pill-nav a.is-active");
-
-      function movePillIndicator(link) {
-        if (!link || !pillNav || !pillIndicator) return;
-        const navRect = pillNav.getBoundingClientRect();
-        const linkRect = link.getBoundingClientRect();
-        pillNav.style.setProperty("--px", `${linkRect.left - navRect.left - 4}px`);
-        pillNav.style.setProperty("--pw", `${linkRect.width}px`);
-      }
-
-      if (activeLink) {
-        setTimeout(() => movePillIndicator(activeLink), 100);
-      }
-
-      window.addEventListener("resize", () => {
-        const active = document.querySelector(".pill-nav a.is-active");
-        if (active) movePillIndicator(active);
+    const transitionOverlayEl = document.querySelector(".transition");
+    // Reveal immediately on first paint frame (never block on external video/image downloads!)
+    if (transitionOverlayEl) {
+      transitionOverlayEl.classList.remove("exit");
+      transitionOverlayEl.classList.add("loading");
+      transitionOverlayEl.offsetHeight;
+      requestAnimationFrame(() => {
+        transitionOverlayEl.classList.remove("loading");
+        transitionOverlayEl.classList.add("reveal");
       });
     }
 
-    function initSharedPageTransitions() {
-      const transitionEl = document.querySelector(".transition");
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && transitionOverlayEl) {
+        transitionOverlayEl.classList.remove("exit", "loading");
+        transitionOverlayEl.classList.add("reveal");
+      }
+    });
 
-      // Page Entry Reveal
-      if (transitionEl) {
-        transitionEl.classList.remove("exit");
-        transitionEl.classList.add("loading");
-        transitionEl.offsetHeight; // Force browser layout reflow to register .loading state
-        requestAnimationFrame(() => {
-          transitionEl.classList.remove("loading");
-          transitionEl.classList.add("reveal");
-        });
+    function initSharedPageTransitions() {
+      const pillNav = document.getElementById("pillNav") || document.querySelector(".pill-nav");
+      const pillContext = document.getElementById("pillContext");
+      let morphRaf = 0;
+
+      function syncPillIndicator() {
+        if (!pillNav) return;
+        const active = pillNav.querySelector("a.is-active");
+        if (!active) return;
+        pillNav.style.setProperty("--px", `${active.offsetLeft}px`);
+        pillNav.style.setProperty("--pw", `${active.offsetWidth}px`);
       }
 
-      // Page Exit Transition on Link Clicks
+      function runMorphSync() {
+        if (!pillNav) return;
+        if (morphRaf) cancelAnimationFrame(morphRaf);
+        pillNav.classList.add("is-morphing");
+        const t0 = performance.now();
+        function step(now) {
+          syncPillIndicator();
+          if (now - t0 < 520) {
+            morphRaf = requestAnimationFrame(step);
+          } else {
+            pillNav.classList.remove("is-morphing");
+            morphRaf = 0;
+          }
+        }
+        morphRaf = requestAnimationFrame(step);
+      }
+
+      // Dynamic compact -> expanded pill nav while scrolling
+      const bringEl = document.getElementById("bringSection");
+      const strengthsEl = document.querySelector(".strengths-interests-section");
+      const contactEl = document.getElementById("contact");
+      let isScrolled = false;
+      let currentLabel = "";
+      let scrollQueued = false;
+
+      function evaluateProfileNav() {
+        scrollQueued = false;
+        const y = window.scrollY || 0;
+        const expand = y > 56;
+        if (expand !== isScrolled && pillNav) {
+          isScrolled = expand;
+          pillNav.classList.toggle("is-scrolled", isScrolled);
+          runMorphSync();
+        }
+
+        let nextLabel = "";
+        if (contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.55) {
+          nextLabel = "Contact";
+        } else if (strengthsEl && strengthsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+          nextLabel = "Strengths";
+        } else if (bringEl && bringEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+          nextLabel = "What I Bring";
+        }
+
+        if (nextLabel !== currentLabel && pillContext) {
+          currentLabel = nextLabel;
+          pillContext.textContent = nextLabel;
+          pillContext.classList.toggle("has-label", Boolean(nextLabel));
+          runMorphSync();
+        }
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!scrollQueued) {
+          scrollQueued = true;
+          requestAnimationFrame(evaluateProfileNav);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", syncPillIndicator, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncPillIndicator);
+      }
+      requestAnimationFrame(syncPillIndicator);
+      evaluateProfileNav();
+
+      // Fast zero-lag exit transition on tab switch
       document.querySelectorAll('.pill-nav a, a.brand').forEach(link => {
         const href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || link.getAttribute('target') === '_blank') return;
+        if (!href || href.startsWith('#') || href === 'profile.html' || link.getAttribute('target') === '_blank') {
+          if (href === 'profile.html') {
+            link.addEventListener('click', (e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+          return;
+        }
 
         link.addEventListener('click', e => {
           e.preventDefault();
-          const targetUrl = href;
-          if (transitionEl) {
-            transitionEl.classList.remove('reveal');
-            transitionEl.classList.add('exit');
+          try { sessionStorage.setItem("mp_tab_switch", "1"); } catch (_) {}
+          if (transitionOverlayEl) {
+            transitionOverlayEl.classList.remove('reveal');
+            transitionOverlayEl.classList.add('exit');
             setTimeout(() => {
-              window.location.href = targetUrl;
-            }, 700); // Wait for the accelerated 0.66s transition sweep to complete
+              window.location.href = href;
+            }, 410);
           } else {
-            window.location.href = targetUrl;
+            window.location.href = href;
           }
         });
       });
 
-      /* ─── Nav Active Scroll State ─── */
-      const pillLinks = [...document.querySelectorAll(".pill-nav a")];
-      const sections = [
-        { id: "profile", el: document.querySelector(".stage") },
-        { id: "contact", el: document.querySelector("#contact") }
-      ].filter(sec => sec.el);
-
-      function updateActiveSection() {
-        const y = window.scrollY;
-        const threshold = window.innerHeight * 0.35;
-        let activeId = "profile";
-        sections.forEach(sec => {
-          if (!sec.el) return;
-          const top = sec.el.offsetTop - threshold;
-          if (y >= top) {
-            activeId = sec.id;
-          }
-        });
-        
-        pillLinks.forEach(link => {
-          if (link.dataset.nav === activeId) {
-            link.classList.add("is-active");
-            const pillNav = document.querySelector(".pill-nav");
-            const pillIndicator = document.querySelector(".pill-indicator");
-            if (pillNav && pillIndicator) {
-              const navRect = pillNav.getBoundingClientRect();
-              const linkRect = link.getBoundingClientRect();
-              pillNav.style.setProperty("--px", `${linkRect.left - navRect.left - 4}px`);
-              pillNav.style.setProperty("--pw", `${linkRect.width}px`);
-            }
-          } else {
-            link.classList.remove("is-active");
-          }
-        });
-      }
-      addEventListener("scroll", updateActiveSection, { passive: true });
-      updateActiveSection();
-
-      /* ─── Magnetic Buttons with Cursor-Follow Fill (LERP Engine) ─── */
+      /* ─── Magnetic Buttons with Cursor-Follow Fill ─── */
       const buttonSelector = ".magnetic, .footer-links a, .footer-bottom-links a, .pill-nav a";
-      
       document.querySelectorAll(buttonSelector).forEach(btn => {
-        Array.from(btn.childNodes).forEach(node => {
-          if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() !== "") {
-            const span = document.createElement("span");
-            span.textContent = node.nodeValue;
-            btn.replaceChild(span, node);
-          }
-        });
-
-        let fill = btn.querySelector(".hover-fill");
-        if (!fill) {
-          fill = document.createElement("span");
-          fill.className = "hover-fill";
-          btn.appendChild(fill);
-        }
-
-        let state = {
-          isHovered: false,
-          targetX: 0,
-          targetY: 0,
-          currentX: 0,
-          currentY: 0,
-          targetFillX: 0,
-          targetFillY: 0,
-          currentFillX: 0,
-          currentFillY: 0
-        };
-
+        let state = { isHovered: false, targetX: 0, targetY: 0, currentX: 0, currentY: 0 };
         let rafId = null;
+        let rect = null;
 
         function update() {
-          const lerpFactor = 0.12;
-          state.currentX += (state.targetX - state.currentX) * lerpFactor;
-          state.currentY += (state.targetY - state.currentY) * lerpFactor;
-          
-          state.currentFillX += (state.targetFillX - state.currentFillX) * lerpFactor;
-          state.currentFillY += (state.targetFillY - state.currentFillY) * lerpFactor;
-
+          state.currentX += (state.targetX - state.currentX) * 0.16;
+          state.currentY += (state.targetY - state.currentY) * 0.16;
           btn.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0)`;
-          fill.style.left = `${state.currentFillX.toFixed(2)}px`;
-          fill.style.top = `${state.currentFillY.toFixed(2)}px`;
-
-          const distBtn = Math.hypot(state.targetX - state.currentX, state.targetY - state.currentY);
-          const distFill = Math.hypot(state.targetFillX - state.currentFillX, state.targetFillY - state.currentFillY);
-
-          if (state.isHovered || distBtn > 0.05 || distFill > 0.05) {
+          if (state.isHovered || Math.hypot(state.targetX - state.currentX, state.targetY - state.currentY) > 0.05) {
             rafId = requestAnimationFrame(update);
           } else {
             btn.style.transform = "";
@@ -1587,23 +1610,14 @@
           }
         }
 
-        let rect = null;
-
         btn.addEventListener("pointerenter", e => {
           state.isHovered = true;
           const prevTransform = btn.style.transform;
           btn.style.transform = "none";
           rect = btn.getBoundingClientRect();
           btn.style.transform = prevTransform;
-          
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          state.currentFillX = state.targetFillX = x;
-          state.currentFillY = state.targetFillY = y;
-          
-          btn.style.setProperty('--x', `${x}px`);
-          btn.style.setProperty('--y', `${y}px`);
-
+          btn.style.setProperty('--x', `${e.clientX - rect.left}px`);
+          btn.style.setProperty('--y', `${e.clientY - rect.top}px`);
           if (!rafId) rafId = requestAnimationFrame(update);
         });
 
@@ -1611,20 +1625,12 @@
           if (!rect) rect = btn.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-          state.targetFillX = x;
-          state.targetFillY = y;
-          
           btn.style.setProperty('--x', `${x}px`);
           btn.style.setProperty('--y', `${y}px`);
-
-          const isMagnetic = btn.classList.contains("magnetic") || btn.dataset.nav;
-          if (isMagnetic) {
-            const xc = x - rect.width / 2;
-            const yc = y - rect.height / 2;
-            state.targetX = xc * 0.35;
-            state.targetY = yc * 0.35;
+          if (btn.classList.contains("magnetic") || btn.dataset.nav) {
+            state.targetX = (x - rect.width / 2) * 0.26;
+            state.targetY = (y - rect.height / 2) * 0.26;
           }
-
           if (!rafId) rafId = requestAnimationFrame(update);
         });
 
@@ -1632,19 +1638,27 @@
           state.isHovered = false;
           state.targetX = 0;
           state.targetY = 0;
+          rect = null;
           if (!rafId) rafId = requestAnimationFrame(update);
         });
       });
-
-      // Indicator logic
-      initPillNavIndicator();
     }
 
-    window.addEventListener('load', () => {
-      setTimeout(initHeroBallsAnimation, 2000);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        setupFullScroll();
+        initStrengthsInterestsInteractive();
+        initSharedPageTransitions();
+      });
+    } else {
       setupFullScroll();
       initStrengthsInterestsInteractive();
       initSharedPageTransitions();
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(initHeroBallsAnimation, 1600);
+      ScrollTrigger.refresh();
     });
   </script>
 </body>

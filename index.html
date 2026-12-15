@@ -2,20 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mohith Pagadala | AI, Quant & Blockchain Developer Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mohith Pagadala | AI, Quant &amp; Blockchain Developer Portfolio</title>
   <meta name="description" content="Portfolio of Mohith Pagadala (Mohit Pagadala), a Data Science undergraduate building AI models, quantitative systems, and blockchain solutions." />
   <meta name="keywords" content="Mohith Pagadala, Mohit Pagadala, AI Developer, Quant Analyst, Blockchain, Portfolio, Data Science, Software Engineer" />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="icon" href="favicon.jpg" type="image/jpeg" />
   <link rel="apple-touch-icon" href="favicon.jpg" />
+
+  <!-- Preconnect critical origins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+
+  <!-- Combined typography for Home + Capabilities + 3D Bookshelf -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Shared dynamic pill nav & wipe transitions + scoped 3D Bookshelf HUD -->
   <link rel="stylesheet" href="wipe-transitions.css" />
-  <!-- Prefetch subpages for instant navigation -->
-  <link rel="prefetch" href="projects.html" />
-  <link rel="prefetch" href="capabilities.html" />
+  <link rel="stylesheet" href="bookshelf/bookshelf-embed.css" />
+
+  <!-- Eager preload of 3D Bookshelf engine & Three.js r165 so everything loads upfront with zero scroll latency -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js" crossorigin />
+  <link rel="modulepreload" href="bookshelf/bookshelf-embed.js" />
+
+  <!-- Prefetch Profile HTML passively (prerender rules activate right after opening animation finishes) -->
   <link rel="prefetch" href="profile.html" />
+
+  <!-- Three.js r165 Import Map for Embedded 9-Volume Project Bookshelf -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- GSAP, ScrollTrigger & Lenis (0.8x = 4/5 smooth scroll pace) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
   <style>
     :root {
       --bg: #0b0b0b;
@@ -25,80 +55,98 @@
       --paper: #f4f0e8;
       --ink: #0c0c0c;
       --accent: #a8ff68;
+      --cap-accent: #7300ff;
+      --cap-accent-light: rgba(115, 0, 255, 0.12);
       --blue: #8fb8ff;
       --rose: #ff8fbd;
       --amber: #ffd068;
       --cyan: #68f0ff;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', 'Inter', sans-serif;
       --ease: cubic-bezier(.19, 1, .22, 1);
       --ease-out: cubic-bezier(.33, 1, .68, 1);
-      --transition-bg: #ffffff; /* White transition slides */
+      --transition-bg: #ffffff;
+      --intro-delay: 2.3s;
     }
 
-    @property --glow-angle {
-      syntax: '<angle>';
-      initial-value: 0deg;
-      inherits: false;
+    html.skip-intro {
+      --intro-delay: 0.08s;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); }
+    html {
+      background: var(--bg);
+      scrollbar-gutter: stable;
+    }
+    html.is-intro-playing,
+    html.is-intro-playing body {
+      overflow: hidden !important;
+      height: 100vh !important;
+    }
+    html.is-intro-playing .ticker,
+    html.is-intro-playing .capabilities-section,
+    html.is-intro-playing .projects-shelf-stage,
+    html.is-intro-playing .home-end-band {
+      display: none !important;
+    }
+    html.is-book-detail-open,
+    html.is-book-detail-open body {
+      overflow: hidden !important;
+    }
     body {
       color: var(--fg);
       background: var(--bg);
       font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-      cursor: none;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: inherit; text-decoration: none; cursor: none; }
+    a { color: inherit; text-decoration: none; cursor: pointer; }
     img, video { display: block; max-width: 100%; }
-    button { font: inherit; cursor: none; border: 0; background: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; }
     ul, li { list-style: none; }
 
-    /* ─── Grain Overlay ─── */
-    .grain {
-      position: fixed; inset: 0; z-index: 999;
-      pointer-events: none; opacity: .08;
-      mix-blend-mode: overlay;
-      background-image:
-        radial-gradient(circle at 20% 30%, rgba(255,255,255,.2) 0 1px, transparent 1px),
-        radial-gradient(circle at 70% 40%, rgba(255,255,255,.15) 0 1px, transparent 1px);
-      background-size: 7px 7px, 11px 11px;
+    /* ─── Fixed Shared Animated Background (Home + Capabilities ONLY) ─── */
+    .shared-video-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: #070708;
+      contain: strict;
+    }
+    .shared-video-bg video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.06) translateZ(0);
+      animation: heroVideoSettle 1.8s var(--ease) calc(var(--intro-delay) + 0.1s) forwards;
+    }
+    @keyframes heroVideoSettle { to { transform: scale(1) translateZ(0); } }
+    .shared-video-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,.48) 0%, rgba(0,0,0,.3) 40%, rgba(0,0,0,.68) 100%);
     }
 
-    /* ─── Custom Cursor ─── */
-    .cursor {
-      position: fixed; left: 0; top: 0; z-index: 1000;
-      width: 16px; height: 16px;
-      border: 1.5px solid var(--fg);
-      border-radius: 50%; pointer-events: none;
-      transform: translate3d(-50%, -50%, 0);
-      transition: width .4s var(--ease), height .4s var(--ease),
-                  background .4s var(--ease), border-color .4s var(--ease);
-      display: grid; place-items: center;
-      mix-blend-mode: difference;
-    }
-    .cursor span {
-      opacity: 0; font-size: 11px; letter-spacing: .02em;
-      transform: translateY(4px);
-      transition: opacity .2s ease, transform .3s var(--ease);
-      white-space: nowrap;
-    }
-    .cursor.is-hover {
-      width: 52px; height: 52px;
-      background: var(--fg); border-color: transparent;
-      mix-blend-mode: normal; color: #000;
-    }
-    .cursor.is-hover span { opacity: 1; transform: translateY(0); }
-
-    /* ─── Metalab Preloader ─── */
+    /* ─── Metalab Preloader (First Session Visit Only) ─── */
     .preloader {
-      position: fixed; inset: 0; z-index: 901;
-      background: #ffffff; color: #0b0b0b;
+      position: fixed;
+      inset: 0;
+      z-index: 901;
+      background: #ffffff;
+      color: #0b0b0b;
       pointer-events: none;
     }
-    .preloader.done { display: none; }
+    .preloader.done,
+    html.skip-intro .preloader {
+      display: none !important;
+    }
 
     .preloader-grid-area {
       position: absolute; left: 0; right: 0;
@@ -111,37 +159,19 @@
     .preloader-grid-area.top { top: 0; height: 11.085vh; }
     .preloader-grid-area.bottom { bottom: 0; height: 11.085vh; }
 
-    .grid-box {
-      position: relative;
-      border: 1px solid transparent;
-    }
-    .grid-box .corner {
-      position: absolute; width: 5px; height: 5px;
-      border-radius: 50%; background: rgba(244,240,232,.2);
-      display: none;
-    }
-    .grid-box .corner.tl { top: -2.5px; left: -2.5px; }
-    .grid-box .corner.tr { top: -2.5px; right: -2.5px; }
-    .grid-box .corner.bl { bottom: -2.5px; left: -2.5px; }
-    .grid-box .corner.br { bottom: -2.5px; right: -2.5px; }
-    .grid-box .box-num {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 10px; color: rgba(244,240,232,.15);
-      font-variant-numeric: tabular-nums;
-      display: none;
-    }
-
+    .grid-box { position: relative; border: 1px solid transparent; }
     .preloader-text {
       position: absolute;
+      top: 0;
+      left: 0;
       font-family: Georgia, "Times New Roman", serif;
       white-space: nowrap;
-      will-change: transform;
-      transition: none;
+      will-change: transform, opacity;
     }
     .preloader-text.title {
       font-size: clamp(28px, 5.5vw, 80px);
-      font-weight: 400; line-height: 1;
+      font-weight: 400;
+      line-height: 1;
       color: #0b0b0b;
     }
     .preloader-text.meta {
@@ -152,452 +182,620 @@
       color: rgba(11, 11, 11, .55);
     }
 
-    /* ─── Content Mask ─── */
+    /* ─── Content Mask (GPU-Composited inset clip-path above white preloader) ─── */
     .content-mask {
-      position: relative; z-index: 902;
-      clip-path: url(#content-mask-clipping);
+      position: relative;
+      z-index: 902;
+      clip-path: inset(11.085vh 50vw 11.085vh 50vw round 0px);
+      will-change: clip-path;
     }
-    .content-mask.revealed { clip-path: none; }
-    .content-mask-svg {
-      position: fixed; top: 0; left: 0;
-      width: 0; height: 0; z-index: -1;
+    html.is-intro-playing .content-mask {
+      height: 100vh;
+      overflow: hidden;
+    }
+    .content-mask.revealed,
+    html.skip-intro .content-mask {
+      z-index: 2;
+      clip-path: none !important;
+      will-change: auto;
+      height: auto;
+      overflow: visible;
     }
 
+    /* Delay pill nav fade-in only when full intro runs */
+    html:not(.skip-intro) .pill-nav.intro-wait {
+      opacity: 0;
+      animation: pillNavIntroIn .7s var(--ease) 2.75s forwards;
+    }
+    @keyframes pillNavIntroIn { to { opacity: 1; } }
 
-
-    /* ─── Navigation ─── */
+    /* ─── Top Brand & Status Bar (Zero root blend-mode scroll penalty) ─── */
     .nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      display: flex; justify-content: space-between; align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       padding: 22px 28px;
-      mix-blend-mode: difference; color: #fff;
+      color: #f4f0e8;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .nav a,
+    .nav-right {
+      pointer-events: auto;
     }
     .nav-left { display: flex; align-items: center; gap: 24px; }
-    .menu-pill {
-      display: inline-flex; align-items: center;
-      padding: 8px 18px; border: 1px solid rgba(255,255,255,.25);
-      border-radius: 999px; font-size: 13px; font-weight: 500;
-      letter-spacing: .02em; color: #fff;
-      background: rgba(255,255,255,.06);
-      backdrop-filter: blur(12px);
-      transition: color .4s var(--ease), border-color .4s var(--ease);
-      position: relative; overflow: hidden;
-    }
-    .menu-pill:hover {
-      color: var(--ink);
-      border-color: var(--paper);
-    }
-
     .brand {
-      font-size: 20px; font-weight: 600; letter-spacing: .01em;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      transition: color .4s var(--ease);
     }
+    .brand:hover { color: #a8ff68 !important; }
     .nav-right {
-      display: flex; align-items: center; gap: 16px;
-      font-size: 12px; text-transform: uppercase;
-      letter-spacing: .06em; color: rgba(255,255,255,.6);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: rgba(255,255,255,.72);
     }
     .nav-status {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
     .nav-status::before {
-      content: ""; width: 6px; height: 6px;
-      background: var(--accent); border-radius: 50%;
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
       animation: pulse 2s ease infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 
-    /* ─── Pill Nav (below hero, floating) ─── */
-    .pill-nav {
-      position: fixed; top: 22px; left: 50%;
-      transform: translateX(-50%); z-index: 55;
-      display: flex; gap: 3px; padding: 4px;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 999px; font-size: 13px;
-      background: rgba(10,10,10,.65);
-      backdrop-filter: blur(18px);
-      opacity: 0;
-      animation: pillNavIn .7s var(--ease) 2.8s forwards;
-    }
-    .pill-nav a {
-      position: relative; z-index: 2;
-      padding: 8px 14px; border-radius: 999px;
-      transition: color .4s var(--ease);
-      white-space: nowrap;
-    }
-    .pill-nav a.is-active { color: #050505; }
-    .pill-indicator {
-      position: absolute; top: 4px; left: 4px;
-      height: calc(100% - 8px);
-      width: var(--pw, 80px); border-radius: 999px;
-      background: #fff;
-      transform: translateX(var(--px, 0px));
-      transition: transform .6s var(--ease), width .6s var(--ease);
-      z-index: 1;
-    }
-    @keyframes pillNavIn { to { opacity: 1; } }
-
-    /* ─── Hero Section (Metalab-style) ─── */
+    /* ═══════════════════════════════════════════════════════
+       SECTION 01 — HOME HERO + SKILLS TICKER
+       ═══════════════════════════════════════════════════════ */
     .hero {
-      height: 100svh; position: relative;
+      height: 100svh;
+      position: relative;
+      z-index: 2;
       overflow: hidden;
+      background: transparent;
     }
-    .hero video {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%; object-fit: cover;
-      filter: saturate(.85) contrast(1.1) brightness(.7);
-      transform: scale(1.06);
-      animation: heroScale 1.8s var(--ease) 2.4s forwards;
-    }
-    .hero::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to bottom,
-        rgba(0,0,0,.35), rgba(0,0,0,.1) 40%, rgba(0,0,0,.65));
-      z-index: 1;
-    }
-    @keyframes heroScale { to { transform: scale(1); } }
 
-    /* Center dot */
     .hero-dot {
       position: absolute;
-      top: 50%; left: 50%;
-      width: 6px; height: 6px;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
       background: rgba(255,255,255,.85);
-      border-radius: 50%; z-index: 3;
+      border-radius: 50%;
+      z-index: 3;
       transform: translate(-50%, -50%) scale(0);
-      animation: dotIn .5s var(--ease) 2.5s forwards;
+      animation: dotIn .5s var(--ease) calc(var(--intro-delay) + 0.2s) forwards;
     }
     @keyframes dotIn { to { transform: translate(-50%, -50%) scale(1); } }
 
-    /* Domain list — absolute left, vertically centered */
-    .domain-list {
-      position: absolute; left: 28px;
-      top: 50%; transform: translateY(-50%);
-      z-index: 3;
-      display: flex; flex-direction: column;
-      gap: 6px;
-      opacity: 0;
-      animation: heroElInLeft .9s var(--ease) 2.65s forwards;
-    }
-    .domain-pill {
-      display: inline-flex; align-items: center;
-      padding: 7px 14px; border: 1px solid rgba(255,255,255,.2);
-      border-radius: 999px; font-size: 13px;
-      color: rgba(255,255,255,.75);
-      background: rgba(255,255,255,.04);
-      backdrop-filter: blur(8px);
-      transition: color .4s var(--ease), border-color .4s var(--ease);
-      white-space: nowrap; width: fit-content;
-    }
-    .domain-pill:hover {
-      color: var(--ink);
-      border-color: var(--paper);
-    }
-    .domain-pill.all-work {
-      margin-top: 6px; border-color: rgba(255,255,255,.35);
-      color: rgba(255,255,255,.9); font-weight: 500;
-    }
-
-    /* Description — absolute right, upper area */
     .hero-desc {
-      position: absolute; right: 28px; top: 22%;
+      position: absolute;
+      right: 28px;
+      top: 22%;
       z-index: 3;
       font-size: clamp(14px, 1.2vw, 17px);
-      line-height: 1.45; color: rgba(255,255,255,.72);
-      max-width: min(28vw, 340px);
-      opacity: 0; transform: translateY(16px);
-      animation: heroElInUp .9s var(--ease) 2.8s forwards;
+      line-height: 1.5;
+      color: rgba(255,255,255,.78);
+      max-width: min(28vw, 350px);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: heroElInUp .9s var(--ease) calc(var(--intro-delay) + 0.45s) forwards;
     }
-
-    @keyframes heroElInLeft { to { opacity: 1; transform: translateY(-50%) translateX(0); } }
     @keyframes heroElInUp { to { opacity: 1; transform: translateY(0); } }
 
-    /* Headline — absolute bottom-left with Metalab indent */
     .hero-headline {
-      position: absolute; bottom: 48px; left: 28px; right: 28px;
+      position: absolute;
+      bottom: 48px;
+      left: 28px;
+      right: 28px;
       z-index: 3;
     }
     .hero-headline h1 {
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 400;
       font-size: clamp(48px, 9vw, 145px);
-      line-height: .88; letter-spacing: -.02em;
+      line-height: .88;
+      letter-spacing: -.02em;
     }
     .hero-headline .word-wrap {
-      display: block; overflow: hidden;
+      display: block;
+      overflow: hidden;
     }
     .hero-headline .word-wrap:nth-child(2) {
       padding-left: 18vw;
     }
     .hero-headline .word {
-      display: block; font-weight: inherit;
+      display: block;
+      font-weight: inherit;
       transform: translateY(110%) rotate(3deg);
-      animation: wordUp 1s var(--ease) calc(2.3s + var(--i) * 110ms) forwards;
+      animation: wordUp 1s var(--ease) calc(var(--intro-delay) + var(--i) * 110ms) forwards;
       transform-origin: left bottom;
     }
     @keyframes wordUp { to { transform: translateY(0) rotate(0); } }
 
-    /* ─── Ticker ─── */
+    /* ─── Skills Ticker (Zero backdrop-filter blur pass over video; pauses offscreen) ─── */
     .ticker {
-      display: flex; gap: 18px; overflow: hidden;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 18px;
+      overflow: hidden;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-      padding: 16px 0; background: #0b0b0b;
+      padding: 18px 0;
+      background: rgba(8, 8, 10, 0.88);
+      contain: content;
     }
     .ticker-track {
-      display: flex; gap: 18px; flex-shrink: 0;
-      min-width: max-content; animation: marquee 20s linear infinite;
+      display: flex;
+      gap: 18px;
+      flex-shrink: 0;
+      min-width: max-content;
+      will-change: transform;
+      animation: marquee 22s linear infinite;
+    }
+    .ticker.is-offscreen .ticker-track {
+      animation-play-state: paused;
+      will-change: auto;
     }
     .ticker span {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(28px, 5.5vw, 86px);
-      line-height: .9; white-space: nowrap;
+      font-size: clamp(28px, 5.5vw, 84px);
+      line-height: .9;
+      white-space: nowrap;
       color: var(--fg);
     }
     .ticker .dot {
       font-size: clamp(20px, 3vw, 48px);
-      color: var(--muted); align-self: center;
+      color: var(--muted);
+      align-self: center;
     }
-    @keyframes marquee { to { transform: translateX(calc(-100% - 18px)); } }
+    @keyframes marquee { to { transform: translate3d(calc(-100% - 18px), 0, 0); } }
 
-    @keyframes rotate-glow {
-      0% { --glow-angle: 0deg; }
-      100% { --glow-angle: 360deg; }
-    }
-
-    @keyframes button-glow-pulse {
-      0%, 100% {
-        box-shadow: 0 0 6px rgba(168,255,104, .25), 0 0 12px rgba(143,184,255, .15);
-      }
-      50% {
-        box-shadow: 0 0 15px rgba(168,255,104, .45), 0 0 24px rgba(255,143,189, .3);
-      }
-    }
-
-    /* ─── Footer ─── */
-    footer {
+    /* ═══════════════════════════════════════════════════════
+       SECTION 02 — CAPABILITIES (Floats over fixed shared video)
+       ═══════════════════════════════════════════════════════ */
+    .capabilities-section {
       position: relative;
-      min-height: 50svh;
-      display: grid;
-      align-items: center;
-      padding: 40px 28px;
+      z-index: 2;
+      background: transparent;
+      font-family: var(--font-body);
+    }
+
+    .capabilities-container {
+      position: relative;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 15vh 6vw 0;
+      display: flex;
+      gap: 7vw;
+      height: 100vh;
+      align-items: flex-start;
       overflow: hidden;
-      background: #050505;
     }
-    footer video {
+
+    .capabilities-section .hero-column {
+      width: 43%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    .capabilities-section .hero-content {
+      max-width: 520px;
+    }
+
+    .capabilities-section .overline {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: #a8ff68;
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .capabilities-section .overline::before {
+      content: "02";
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 255, 104, 0.35);
+      background: rgba(168, 255, 104, 0.08);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+    }
+
+    .capabilities-section .section-subheading {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .capabilities-section .main-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.1vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.24;
+      color: #ffffff;
+      margin-bottom: 22px;
+      transition: color 0.35s var(--ease);
+      display: inline-block;
+    }
+
+    .capabilities-section .main-heading.spotlight-active {
+      color: transparent;
+      background: radial-gradient(
+        circle 190px at var(--tx, 50%) var(--ty, 50%),
+        #a8ff68 0%,
+        #b57bff 42%,
+        #ffffff 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .capabilities-section .sub-heading {
+      font-size: clamp(0.92rem, 1.08vw, 1.04rem);
+      line-height: 1.78;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 460px;
+    }
+
+    /* Stackable Progress Counter Pill inside Capabilities */
+    .cap-stack-hint {
+      margin-top: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 8, 10, 0.88);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(244, 240, 232, 0.75);
+    }
+    .cap-stack-hint strong {
+      color: #a8ff68;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Column: Stackable Cards Wrapper */
+    .capabilities-section .cards-column {
+      width: 50%;
+      height: 460px;
+      position: relative;
+    }
+
+    .capabilities-section .glass-card {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: .25;
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 48px 44px;
+      border-radius: 28px;
+      background: #050507 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+      color: #f4f0e8 !important;
+      --card-text-primary: #f4f0e8;
+      --card-text-secondary: rgba(244, 240, 232, 0.62);
+      transform-origin: top center;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      transform: translate3d(0, 100vh, 0);
+      opacity: 0;
+      overflow: hidden;
+      transition: border-color 0.6s var(--ease), color 0.6s var(--ease);
     }
-    footer::after {
+
+    .capabilities-section .glass-card::before {
       content: "";
       position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, rgba(0,0,0,.4), rgba(0,0,0,.9));
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: 0;
+      height: 0;
+      background: #ffffff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.95s var(--ease), height 0.95s var(--ease);
+      z-index: 0;
+      pointer-events: none;
     }
-    .footer-inner {
+
+    .capabilities-section .glass-card:hover::before {
+      width: 300%;
+      height: 300%;
+    }
+
+    .capabilities-section .glass-card > * {
       position: relative;
       z-index: 2;
+    }
+
+    .capabilities-section .glass-card:hover {
+      border-color: rgba(12, 12, 12, 0.15) !important;
+      color: #0c0c0c !important;
+      --card-text-primary: #0c0c0c;
+      --card-text-secondary: rgba(12, 12, 12, 0.68);
+    }
+
+    .capabilities-section .cards-column .glass-card:first-child {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    .capabilities-section .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 32px;
-      max-width: 1120px;
+      align-items: flex-start;
+    }
+
+    .capabilities-section .card-num {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #b784ff;
+      background: rgba(115, 0, 255, 0.18);
+      border: 1px solid rgba(183, 132, 255, 0.25);
+      padding: 4px 14px;
+      border-radius: 100px;
+      letter-spacing: 0.06em;
+      transition: color 0.5s var(--ease), background-color 0.5s var(--ease);
+    }
+    .capabilities-section .glass-card:hover .card-num {
+      color: #5b00cc;
+      background: rgba(115, 0, 255, 0.1);
+    }
+
+    .capabilities-section .card-icon {
+      width: 24px;
+      height: 24px;
+      opacity: 0.85;
+      color: var(--card-text-primary);
+      transition: color 0.6s var(--ease);
+    }
+
+    .capabilities-section .card-main {
+      margin-top: 34px;
+    }
+
+    .capabilities-section .card-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2vw, 1.82rem);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--card-text-primary);
+      margin-bottom: 14px;
+      transition: color 0.6s var(--ease);
+    }
+
+    .capabilities-section .card-desc {
+      font-family: var(--font-body);
+      font-size: clamp(0.9rem, 1vw, 1rem);
+      color: var(--card-text-secondary);
+      line-height: 1.72;
+      transition: color 0.6s var(--ease);
+    }
+
+    /* Skills & Tools Grid Below Pinned Cards */
+    .skills-section-wrap {
+      max-width: 1400px;
       margin: 0 auto;
+      padding: 4vh 6vw 14vh;
+    }
+
+    .skills-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3.2vw;
       width: 100%;
+      perspective: 1200px;
     }
-    footer h2 {
-      font-size: clamp(32px, 6vw, 64px);
-      line-height: 1.1;
+
+    .capabilities-section .static-card {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      width: 100% !important;
+      height: 350px !important;
+      transform: none;
+      opacity: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      will-change: auto;
     }
-    .footer-links {
+
+    .capabilities-section .static-card .card-main {
+      margin-top: 24px !important;
+    }
+
+    .capabilities-section .full-width-card {
+      grid-column: span 2 !important;
+      height: auto !important;
+      min-height: 340px !important;
+      padding: 48px 44px !important;
+    }
+
+    .skills-grid {
       display: flex;
-      gap: 12px;
       flex-wrap: wrap;
-      align-items: center;
-      color: rgba(255,255,255,.7);
+      gap: 10px;
     }
-    .footer-links a {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 999px;
-      font-size: 13px;
-      color: rgba(255,255,255,.8);
-      background: rgba(255,255,255,.03);
-      transition: color .4s var(--ease), border-color .4s var(--ease);
-    }
-    .footer-links a:hover {
-      color: var(--ink);
-      border-color: var(--paper);
-    }
-    .magnetic {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #050505;
-      font-size: 13px;
-      font-weight: 600;
+
+    .skill-btn {
       position: relative;
       overflow: hidden;
+      z-index: 1;
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.86);
+      transition: transform 0.3s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
     }
-    .footer-bottom {
+
+    .skill-btn span {
       position: relative;
       z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 24px;
-      border-top: 1px solid rgba(255,255,255,.12);
-      margin-top: 32px;
-      font-size: 11px;
-      color: rgba(255,255,255,.35);
-      max-width: 1120px;
-      margin-left: auto;
-      margin-right: auto;
+    }
+
+    .skill-btn::before {
+      content: "";
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: 0;
+      height: 0;
+      background: var(--cap-accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.5s var(--ease), height 0.5s var(--ease);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .skill-btn:hover::before {
+      width: 300%;
+      height: 300%;
+    }
+
+    .capabilities-section .glass-card:hover .skill-btn {
+      background: rgba(12, 12, 12, 0.05);
+      border-color: rgba(12, 12, 12, 0.12);
+      color: rgba(12, 12, 12, 0.85);
+    }
+
+    .skill-btn:hover {
+      color: #ffffff !important;
+      border-color: var(--cap-accent) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(115, 0, 255, 0.28);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SECTION 03 — KEY PROJECTS (Opaque Self-Contained 3D Bookshelf Stage — No Video Background Mix)
+       ═══════════════════════════════════════════════════════ */
+    .projects-shelf-stage {
+      position: relative;
+      z-index: 5;
       width: 100%;
+      height: 100vh;
+      height: 100svh;
+      background: #208a62;
+      border-top: 1px solid rgba(244, 240, 232, 0.24);
+      box-shadow: 0 -28px 72px rgba(0, 0, 0, 0.88);
+      overflow: hidden;
+      isolation: isolate;
     }
-    .footer-bottom-links {
+
+    /* Subtle top progress hairline showing 9-volume scroll progress */
+    .shelf-scroll-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+    .shelf-scroll-progress i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      will-change: transform;
+    }
+
+    /* ─── Slim Architectural Closing Band (No Contact Info on Home) ─── */
+    .home-end-band {
+      position: relative;
+      z-index: 5;
+      background: #050506;
+      border-top: 1px solid rgba(244, 240, 232, 0.22);
+      padding: 36px 6vw;
+    }
+
+    .home-end-inner {
+      max-width: 1400px;
+      margin: 0 auto;
       display: flex;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
     }
-    .footer-bottom-links a {
+
+    .home-end-copy {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(244, 240, 232, 0.48);
+    }
+
+    .home-end-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .end-pill-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       display: inline-flex;
       align-items: center;
-      padding: 4px 10px;
-      border: 1px solid rgba(255,255,255,.12);
+      gap: 8px;
+      padding: 10px 22px;
       border-radius: 999px;
-      font-size: 10px;
-      color: rgba(255,255,255,.5);
-      background: rgba(255,255,255,.02);
-      transition: color .4s var(--ease), border-color .4s var(--ease);
-    }
-    .footer-bottom-links a:hover {
-      color: var(--ink);
-      border-color: var(--paper);
-    }
-
-    /* ─── Scroll Reveal ─── */
-    .reveal {
-      opacity: 0; transform: translateY(45px);
-      transition: opacity .9s var(--ease), transform .9s var(--ease);
-    }
-    .reveal.is-visible { opacity: 1; transform: translateY(0); }
-
-    /* Stagger children */
-    .stagger-children > * {
-      opacity: 0; transform: translateY(30px);
-      transition: opacity .7s var(--ease), transform .7s var(--ease);
-    }
-    .stagger-children.is-visible > * {
-      opacity: 1; transform: translateY(0);
-    }
-    .stagger-children.is-visible > *:nth-child(1) { transition-delay: 0ms; }
-    .stagger-children.is-visible > *:nth-child(2) { transition-delay: 80ms; }
-    .stagger-children.is-visible > *:nth-child(3) { transition-delay: 160ms; }
-    .stagger-children.is-visible > *:nth-child(4) { transition-delay: 240ms; }
-    .stagger-children.is-visible > *:nth-child(5) { transition-delay: 320ms; }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 900px) {
-      body { cursor: auto; }
-      .cursor { display: none; }
-      .pill-nav { top: 16px; font-size: 12px; }
-      .pill-nav a { padding: 7px 11px; }
-      .nav { padding: 16px 18px; }
-      .brand { font-size: 18px; position: static !important; transform: none !important; }
-      .hero { padding: 72px 18px 24px; }
-      .domain-list {
-        position: relative; left: auto; top: auto;
-        transform: none; flex-direction: row;
-        flex-wrap: wrap; gap: 6px;
-        padding: 80px 18px 0;
-      }
-      .hero-desc {
-        position: relative; right: auto; top: auto;
-        max-width: 100%; padding: 12px 18px 0;
-      }
-      .hero-headline {
-        position: relative; bottom: auto; left: auto;
-        padding: 20px 18px 24px;
-      }
-      .hero-headline .word-wrap:nth-child(2) { padding-left: 8vw; }
-      .hero-dot { display: none; }
-      .hero-headline h1 {
-        font-size: clamp(44px, 11vw, 90px);
-      }
-
-      footer { padding: 18px; }
-      .footer-inner { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
-      .preloader-grids { padding: 40px 18px; }
-      .preloader-grid-area { gap: 1rem; padding: 0 1rem; }
-      .preloader-text.title { font-size: clamp(24px, 8vw, 50px); }
-      .menu-pill { padding: 6px 14px; font-size: 12px; }
-    }
-
-    @media (max-width: 480px) {
-      .pill-nav {
-        display: flex;
-        top: auto;
-        bottom: 20px;
-        font-size: 11px;
-        gap: 2px;
-        padding: 4px;
-        max-width: 95vw;
-      }
-      .pill-nav a {
-        padding: 7px 10px;
-      }
-      .hero-headline h1 { font-size: clamp(36px, 12vw, 72px); }
-    }
-    
-    /* Enforce containment, clipping, and hover transition for all animated buttons/links */
-    .project-link,
-    .menu-pill,
-    .brand,
-    .magnetic,
-    .domain-pill,
-    .footer-links a,
-    .footer-bottom-links a,
-    .pill-nav a {
-      position: relative !important;
-      overflow: hidden !important;
-      isolation: isolate; /* Create new stacking context so ::before doesn't hide text */
-    }
-    .project-link:hover,
-    .menu-pill:hover,
-    .brand:hover,
-    .magnetic:hover,
-    .domain-pill:hover,
-    .footer-links a:hover,
-    .footer-bottom-links a:hover,
-    .pill-nav a:hover {
-      animation: button-glow-pulse 2.5s ease-in-out infinite alternate !important;
-    }
-
-    /* Radial Hover Fill Button styles for buttons with a shape */
-    .menu-pill,
-    .domain-pill,
-    .footer-links a,
-    .footer-bottom-links a,
-    .pill-nav a {
+      border: 1px solid rgba(244, 240, 232, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f4f0e8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
     }
-
-    .menu-pill::before,
-    .domain-pill::before,
-    .footer-links a::before,
-    .footer-bottom-links a::before,
-    .pill-nav a::before {
+    .end-pill-btn::before {
       content: "";
       position: absolute;
       left: var(--x, 50%);
@@ -607,87 +805,122 @@
       background: var(--paper);
       border-radius: 50%;
       transform: translate(-50%, -50%);
-      transition: width 0.55s var(--ease), height 0.55s var(--ease);
+      transition: width 0.52s var(--ease), height 0.52s var(--ease);
       z-index: -1;
     }
-
-    .menu-pill:hover::before,
-    .domain-pill:hover::before,
-    .footer-links a:hover::before,
-    .footer-bottom-links a:hover::before,
-    .pill-nav a:hover::before {
+    .end-pill-btn:hover::before {
       width: 300%;
       height: 300%;
     }
-
-    .menu-pill:hover,
-    .domain-pill:hover,
-    .footer-links a:hover,
-    .footer-bottom-links a:hover,
-    .pill-nav a:hover {
-      color: var(--ink) !important;
-      border-color: var(--paper) !important;
+    .end-pill-btn:hover {
+      color: #050505;
+      border-color: var(--paper);
+    }
+    .end-pill-btn.is-accent {
+      border-color: rgba(168, 255, 104, 0.45);
+      background: rgba(168, 255, 104, 0.1);
+      color: #a8ff68;
+    }
+    .end-pill-btn.is-accent::before {
+      background: #a8ff68;
+    }
+    .end-pill-btn.is-accent:hover {
+      color: #050505;
+      border-color: #a8ff68;
     }
 
-    /* Special style for `.magnetic` (which is accent color green with dark text by default) */
-    .magnetic {
-      transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .nav { padding: 16px 18px; }
+      .brand { font-size: 18px; }
+      .hero { padding: 72px 18px 24px; }
+      .hero-desc {
+        position: relative;
+        right: auto;
+        top: auto;
+        max-width: 100%;
+        padding: 86px 18px 0;
+      }
+      .hero-headline {
+        position: absolute;
+        bottom: 36px;
+        left: 18px;
+        right: 18px;
+      }
+      .hero-headline .word-wrap:nth-child(2) { padding-left: 8vw; }
+      .hero-dot { display: none; }
+      .hero-headline h1 { font-size: clamp(42px, 11vw, 88px); }
+
+      .capabilities-container {
+        flex-direction: column;
+        gap: 5vh;
+        padding: 10vh 6vw 6vh;
+        height: auto;
+        overflow: visible;
+      }
+      .capabilities-section .hero-column {
+        width: 100%;
+      }
+      .capabilities-section .cards-column {
+        width: 100%;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .capabilities-section .glass-card {
+        position: relative;
+        top: 0 !important;
+        transform: none !important;
+        opacity: 1 !important;
+        height: auto;
+        min-height: 260px;
+        padding: 36px 28px;
+      }
+      .skills-section {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .capabilities-section .full-width-card {
+        grid-column: span 1 !important;
+      }
+      .capabilities-section .static-card {
+        height: auto !important;
+        min-height: 260px;
+        padding: 36px 28px !important;
+      }
     }
 
-    .magnetic::before {
-      content: "";
-      position: absolute;
-      left: var(--x, 50%);
-      top: var(--y, 50%);
-      width: 0;
-      height: 0;
-      background: #050505;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      transition: width 0.55s var(--ease), height 0.55s var(--ease);
-      z-index: -1;
-    }
-
-    .magnetic:hover::before {
-      width: 300%;
-      height: 300%;
-    }
-
-    .magnetic:hover {
-      color: var(--accent) !important;
-      border-color: var(--accent) !important;
-    }
-
-    /* Brand logo and magnetic link hovers */
-    .brand {
-      transition: color .4s var(--ease);
-    }
-    .brand:hover {
-      color: #8b5cf6 !important;
+    @media (max-width: 480px) {
+      .hero-headline h1 { font-size: clamp(36px, 12vw, 70px); }
+      .home-end-inner { flex-direction: column; align-items: flex-start; }
     }
   </style>
+
+  <!-- Synchronously detect internal tab switch (Profile -> Home) vs fresh/reload opening animation -->
+  <script>
+    try {
+      if (sessionStorage.getItem("mp_tab_switch") === "1") {
+        sessionStorage.removeItem("mp_tab_switch");
+        document.documentElement.classList.add("skip-intro");
+      } else {
+        document.documentElement.classList.add("is-intro-playing");
+      }
+    } catch (_) {
+      document.documentElement.classList.add("is-intro-playing");
+    }
+  </script>
 </head>
 <body>
-  <div class="grain"></div>
-  <div class="cursor" aria-hidden="true"><span>View</span></div>
+  <!-- 5-Column Wipe Transition Overlay -->
   <div class="transition" aria-hidden="true">
     <i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i>
   </div>
 
-  <!-- ─── SVG Clip Path for Content Mask ─── -->
-  <svg class="content-mask-svg" aria-hidden="true">
-    <defs>
-      <clipPath id="content-mask-clipping">
-        <rect id="mask-rect" fill="white" x="0" y="0" rx="0" width="0" height="0"></rect>
-      </clipPath>
-    </defs>
-  </svg>
-
-  <!-- ─── Preloader (behind content mask) ─── -->
+  <!-- Metalab Opening Preloader (Sits at z-index 901 behind GPU-clipped z-index 902 content-mask) -->
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader-grid-area top" id="grid-top"></div>
     <div class="preloader-grid-area bottom" id="grid-bottom"></div>
-    <!-- Floating text elements -->
     <span class="preloader-text title" id="pt-i">I</span>
     <span class="preloader-text title" id="pt-make">Make</span>
     <span class="preloader-text title" id="pt-systems">Systems</span>
@@ -697,594 +930,1073 @@
     <span class="preloader-text meta" id="pt-time"></span>
   </div>
 
-  <!-- ─── Content Mask (wraps all visible page content) ─── -->
+  <!-- ─── Main Masked Page Content ─── -->
   <div class="content-mask" id="content-mask">
-
-  <!-- ─── Nav ─── -->
-  <nav class="nav">
-    <div class="nav-left">
-      <a class="brand" href="#top">Mohit Pagadala</a>
-    </div>
-    <div class="nav-right">
-      <span class="nav-status">Open to work</span>
-    </div>
-  </nav>
-
-  <!-- ─── Floating Pill Nav ─── -->
-  <div class="pill-nav">
-    <span class="pill-indicator" aria-hidden="true"></span>
-    <a href="#top" data-nav="top" class="is-active">Home</a>
-    <a href="projects.html" data-nav="projects">Projects</a>
-    <a href="capabilities.html" data-nav="capabilities">Capabilities</a>
-    <a href="profile.html" data-nav="profile">Profile</a>
-    <a href="#contact" data-nav="contact">Contact</a>
-  </div>
-
-
-
-  <main id="top">
-    <!-- ─── Hero ─── -->
-    <section class="hero">
-      <video autoplay muted loop playsinline poster="https://cdn.sanity.io/images/nuxb3jim/production-july-2025/c6f17b9351d23c33aef9273c41643b72ec5c860e-1920x1080.jpg">
+    <!-- Fixed Shared Animated Background (Revealed inside intro window, then stationary behind Home & Capabilities) -->
+    <div class="shared-video-bg" id="sharedVideoBg" aria-hidden="true">
+      <video id="ambientVideo" autoplay muted loop playsinline preload="auto" poster="https://cdn.sanity.io/images/nuxb3jim/production-july-2025/c6f17b9351d23c33aef9273c41643b72ec5c860e-1920x1080.jpg">
         <source src="https://cdn.sanity.io/files/nuxb3jim/production-july-2025/6fbb33f6dd694cebe5cc6a5eea7f75df6b664539.mp4" type="video/mp4" />
       </video>
+    </div>
 
-      <!-- Center dot (like Metalab) -->
-      <div class="hero-dot" aria-hidden="true"></div>
-
-      <!-- Right: Description -->
-      <p class="hero-desc">
-        Since 2023, I've been building AI systems, quantitative research tools, and data-driven products that turn ambitious ideas into real-world intelligent systems.
-      </p>
-
-      <!-- Bottom: Headline -->
-      <div class="hero-headline">
-        <h1 aria-label="I make intelligent systems">
-          <span class="word-wrap"><span class="word" style="--i:0">I make</span></span>
-          <span class="word-wrap"><span class="word" style="--i:1">intelligent systems</span></span>
-        </h1>
+    <!-- Top Brand & Availability Bar -->
+    <nav class="nav" aria-label="Brand header">
+      <div class="nav-left">
+        <a class="brand" href="#top" data-cursor="Top">Mohit Pagadala</a>
       </div>
-    </section>
-
-    <!-- ─── Ticker ─── -->
-    <section class="ticker" aria-label="Skills ticker">
-      <div class="ticker-track">
-        <span>AI</span><span class="dot">·</span>
-        <span>Machine Learning</span><span class="dot">·</span>
-        <span>Algo Trading</span><span class="dot">·</span>
-        <span>FastAPI</span><span class="dot">·</span>
-        <span>React</span><span class="dot">·</span>
-        <span>Research</span><span class="dot">·</span>
-        <span>Data Products</span><span class="dot">·</span>
+      <div class="nav-right">
+        <span class="nav-status">Open to work</span>
       </div>
-      <div class="ticker-track" aria-hidden="true">
-        <span>AI</span><span class="dot">·</span>
-        <span>Machine Learning</span><span class="dot">·</span>
-        <span>Algo Trading</span><span class="dot">·</span>
-        <span>FastAPI</span><span class="dot">·</span>
-        <span>React</span><span class="dot">·</span>
-        <span>Research</span><span class="dot">·</span>
-        <span>Data Products</span><span class="dot">·</span>
-      </div>
-    </section>
+    </nav>
 
-  </main>
+    <!-- ─── Dynamic 2-Tab Floating Pill Nav (Small at top -> Grows dynamically while scrolling) ─── -->
+    <div class="pill-nav intro-wait" id="pillNav" role="navigation" aria-label="Primary tabs">
+      <span class="pill-indicator" aria-hidden="true"></span>
+      <a href="#top" data-nav="home" class="is-active" data-cursor="Home">Home</a>
+      <a href="profile.html" data-nav="profile" data-cursor="Profile">Profile</a>
+      <span class="pill-context" id="pillContext" aria-hidden="true"></span>
+    </div>
 
-  <!-- ─── Footer ─── -->
-  <footer id="contact">
-    <video autoplay muted loop playsinline>
-      <source src="https://cdn.sanity.io/files/nuxb3jim/production-july-2025/ab4a05d3b47c051abb3ace15ab7da4eb7edb2886.mp4" type="video/mp4" />
-    </video>
-    <div class="footer-inner reveal">
-      <div>
-        <span class="eyebrow">Contact</span>
-        <h2>Let's connect</h2>
-      </div>
-      <div>
-        <div class="footer-links">
-          <a href="mailto:pagadalamohith230@gmail.com" data-cursor="Mail">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: middle;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            pagadalamohith230@gmail.com
-          </a>
-          <a href="tel:+919347902490" data-cursor="Call">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: middle;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-            +91 9347902490
-          </a>
-          <a href="https://github.com/P-mohith230" target="_blank" rel="noopener noreferrer" data-cursor="Open">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: middle;"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-            GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/mohithpagadala/" target="_blank" rel="noopener noreferrer" data-cursor="Open">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: middle;"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-            LinkedIn
-          </a>
-          <a href="#" target="_blank" rel="noopener noreferrer" data-cursor="Open">
-            <span style="font-size: 13px; margin-right: 6px; display: inline-block; vertical-align: middle;">🤗</span>
-            Hugging Face
-          </a>
+    <main id="top">
+      <!-- ═══════════════════════════════════════════════════════
+           01 — HOME HERO
+           ═══════════════════════════════════════════════════════ -->
+      <section class="hero" aria-label="Introduction">
+        <div class="hero-dot" aria-hidden="true"></div>
+
+        <p class="hero-desc">
+          Since 2023, I've been building AI systems, quantitative research tools, and data-driven products that turn ambitious ideas into real-world intelligent systems.
+        </p>
+
+        <div class="hero-headline">
+          <h1 aria-label="I make intelligent systems">
+            <span class="word-wrap"><span class="word" style="--i:0">I make</span></span>
+            <span class="word-wrap"><span class="word" style="--i:1">intelligent systems</span></span>
+          </h1>
         </div>
-        <a class="magnetic" href="mailto:pagadalamohith230@gmail.com" data-cursor="Mail">Let's talk</a>
+      </section>
+
+      <!-- Skills Marquee Ticker -->
+      <section class="ticker" aria-label="Skills ticker">
+        <div class="ticker-track">
+          <span>AI</span><span class="dot">·</span>
+          <span>Machine Learning</span><span class="dot">·</span>
+          <span>Algo Trading</span><span class="dot">·</span>
+          <span>FastAPI</span><span class="dot">·</span>
+          <span>React</span><span class="dot">·</span>
+          <span>Research</span><span class="dot">·</span>
+          <span>Data Products</span><span class="dot">·</span>
+        </div>
+        <div class="ticker-track" aria-hidden="true">
+          <span>AI</span><span class="dot">·</span>
+          <span>Machine Learning</span><span class="dot">·</span>
+          <span>Algo Trading</span><span class="dot">·</span>
+          <span>FastAPI</span><span class="dot">·</span>
+          <span>React</span><span class="dot">·</span>
+          <span>Research</span><span class="dot">·</span>
+          <span>Data Products</span><span class="dot">·</span>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           02 — CAPABILITIES (Scrolls over the same stationary video background)
+           ═══════════════════════════════════════════════════════ -->
+      <section class="capabilities-section" id="capabilities" aria-label="Capabilities and Technical Skills">
+        <div class="capabilities-container" id="capabilitiesPinStage">
+          <!-- Left Pinned Mission Column -->
+          <aside class="hero-column">
+            <div class="hero-content">
+              <span class="overline">Capabilities</span>
+              <h2 class="section-subheading">Personal Mission</h2>
+              <h3 class="main-heading" id="cap-hero-heading" data-cursor="Focus">
+                To build intelligent systems that combine data, automation, and technology to solve meaningful problems and create long-term impact.
+              </h3>
+              <p class="sub-heading">
+                Uniting analytical precision with adaptive software design. I translate complex data structures and requirements into robust, high-performance user experiences and intelligent workflows.
+              </p>
+              <div class="cap-stack-hint" aria-hidden="true">
+                <span>Core Pillars</span>
+                <strong id="capCardCounter">01 / 06</strong>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Stackable Glass Cards Column -->
+          <div class="cards-column">
+            <!-- Card 1 -->
+            <article class="glass-card" data-cursor="01">
+              <div class="card-top">
+                <span class="card-num">01</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="5" r="2.5"></circle>
+                  <circle cx="5" cy="12" r="2.5"></circle>
+                  <circle cx="19" cy="12" r="2.5"></circle>
+                  <circle cx="12" cy="19" r="2.5"></circle>
+                  <line x1="12" y1="7.5" x2="12" y2="16.5"></line>
+                  <line x1="7" y1="10.5" x2="17" y2="13.5"></line>
+                  <line x1="7" y1="13.5" x2="17" y2="10.5"></line>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">AI &amp; Intelligent Systems</h4>
+                <p class="card-desc">Designing and developing AI-powered solutions that automate workflows, improve decision-making, and solve real-world challenges.</p>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="glass-card" data-cursor="02">
+              <div class="card-top">
+                <span class="card-num">02</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Data-Driven Problem Solving</h4>
+                <p class="card-desc">Using data analysis, machine learning, and predictive modeling to identify patterns, generate insights, and support better decisions.</p>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="glass-card" data-cursor="03">
+              <div class="card-top">
+                <span class="card-num">03</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21h6"></path>
+                  <path d="M9 18h6"></path>
+                  <path d="M10 15c-.44-.33-.7-.84-.7-1.39C9.3 12.22 10.5 11 12 11s2.7 1.22 2.7 2.61c0 .55-.26 1.06-.7 1.39"></path>
+                  <path d="M12 2a5 5 0 0 0-5 5c0 1.63.79 3.06 2 4v4h6v-4c1.21-.94 2-2.37 2-4a5 5 0 0 0-5-5z"></path>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Product Thinking</h4>
+                <p class="card-desc">Looking beyond code to understand user needs, business goals, and how technology can deliver measurable value.</p>
+              </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article class="glass-card" data-cursor="04">
+              <div class="card-top">
+                <span class="card-num">04</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Rapid Learning &amp; Adaptation</h4>
+                <p class="card-desc">Quickly understanding new technologies, frameworks, and concepts and applying them effectively to practical projects.</p>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article class="glass-card" data-cursor="05">
+              <div class="card-top">
+                <span class="card-num">05</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Research &amp; Experimentation</h4>
+                <p class="card-desc">Exploring emerging technologies, testing new ideas, and validating concepts through structured experimentation.</p>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article class="glass-card" data-cursor="06">
+              <div class="card-top">
+                <span class="card-num">06</span>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Full Project Execution</h4>
+                <p class="card-desc">Taking ideas from concept to implementation by combining planning, development, testing, and continuous improvement.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Skills & Tools Matrix (Scrolls naturally over shared video background) -->
+        <div class="skills-section-wrap">
+          <div class="skills-section">
+            <!-- Languages -->
+            <div class="glass-card static-card" data-cursor="Stack">
+              <div class="card-top">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Languages</h4>
+                <div class="skills-grid">
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Python</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Java</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>JavaScript</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>SQL</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>HTML5</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>CSS3</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tools & Frameworks -->
+            <div class="glass-card static-card" data-cursor="Tools">
+              <div class="card-top">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Tools &amp; Frameworks</h4>
+                <div class="skills-grid">
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>React</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>FastAPI</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Streamlit</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Git</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>GitHub</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Docker</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>VS Code</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Jupyter Notebook</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Pandas</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>NumPy</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Scikit-learn</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>Matplotlib</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Tool"><span>NLTK</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Technical Skills -->
+            <div class="glass-card static-card full-width-card" data-cursor="Domain">
+              <div class="card-top">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <div class="card-main">
+                <h4 class="card-title">Technical Skills</h4>
+                <div class="skills-grid">
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Machine Learning</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Deep Learning</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Natural Language Processing (NLP)</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Predictive Analytics</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Data Analysis</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Data Visualization</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Statistical Analysis</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Feature Engineering</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Model Evaluation</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Quantitative Research</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Algorithmic Trading Concepts</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Prompt Engineering</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>AI Automation</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Agentic AI Systems</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>API Integration</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Web Development</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Database Management</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Data Preprocessing</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Research &amp; Experimentation</span></button>
+                  <button class="skill-btn" type="button" data-cursor="Skill"><span>Product Development</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           03 — KEY PROJECTS (Pinned 60-FPS 3D Bookshelf — Separate Solid Stage, No Video Background Mix)
+           ═══════════════════════════════════════════════════════ -->
+      <section class="projects-shelf-stage" id="projects" aria-label="Key Projects 3D Bookshelf">
+        <div class="shelf-scroll-progress" aria-hidden="true"><i id="shelfScrollBar"></i></div>
+
+        <div class="bookshelf" id="bookshelf-host" data-state="loading" tabindex="0">
+          <canvas class="bookshelf__canvas" id="bookshelf-canvas" aria-label="Mohith Pagadala Interactive 3D Project Bookshelf"></canvas>
+
+          <header class="editorial-header" aria-label="Portfolio Collection">
+            <div class="editorial-identity">
+              <strong>03 · Key Projects</strong>
+              <span>Nine Engineering Volumes · Scroll to Rotate · Click to Open</span>
+            </div>
+            <div class="editorial-index">
+              <a class="editorial-gh-link" href="https://github.com/P-mohith230?tab=repositories" target="_blank" rel="noopener noreferrer" data-cursor="GitHub">github.com/P-mohith230 ↗</a>
+              <span id="palette-label">Emerald jade · sunlit gold · cream</span>
+            </div>
+          </header>
+
+          <div class="pointer-label" id="pointer-label" aria-hidden="true">
+            <span id="pointer-label-index">Volume 01</span>
+            <strong id="pointer-label-title">TenantVerify</strong>
+          </div>
+
+          <section class="browse-ui" id="browse-ui" aria-label="Shelf navigation">
+            <div class="selection">
+              <span class="counter" id="counter">01 / 09</span>
+              <div class="selection__copy">
+                <h3 class="selection__title" id="selection-title">TenantVerify</h3>
+                <p class="selection__note" id="selection-note">1st Place Global Winner (650+ submissions) — blockchain-backed tenant identity &amp; tamper-proof rental credentials.</p>
+              </div>
+            </div>
+
+            <div class="browse-actions">
+              <button class="round-button" id="previous" type="button" aria-label="Previous project volume" data-cursor="Prev">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 3.5-4.5 4.5 4.5 4.5"></path></svg>
+              </button>
+              <button class="text-button" id="inspect" type="button" data-cursor="Open">Inspect</button>
+              <button class="round-button" id="next" type="button" aria-label="Next project volume" data-cursor="Next">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3.5 4.5 4.5-4.5 4.5"></path></svg>
+              </button>
+            </div>
+
+            <nav class="index-nav" aria-label="Project index">
+              <div class="markers" id="markers" role="tablist" aria-label="Choose a project volume"></div>
+              <p class="microcopy">Scroll · arrows · click book</p>
+            </nav>
+          </section>
+
+          <aside class="detail-panel" id="detail-panel" data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="detail-title" aria-hidden="true">
+            <button class="close-button" id="close-detail" type="button" aria-label="Return volume to shelf" data-cursor="Close">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"></path></svg>
+            </button>
+
+            <p class="eyebrow" id="detail-eyebrow">Volume I · Blockchain Rental Trust</p>
+            <h3 class="detail-title" id="detail-title">TenantVerify</h3>
+            <p class="detail-deck" id="detail-deck"></p>
+
+            <div class="detail-links">
+              <a id="detail-repo-link" class="detail-action-link is-primary" href="https://github.com/P-mohith230/TenantVerify" target="_blank" rel="noopener noreferrer" data-cursor="Repo">GitHub Repo ↗</a>
+              <a id="detail-live-link" class="detail-action-link" href="https://github.com/P-mohith230" target="_blank" rel="noopener noreferrer" data-cursor="Live" hidden>Live Demo ↗</a>
+            </div>
+
+            <dl class="meta-list">
+              <div><dt>Tech Stack</dt><dd id="detail-binding"></dd></div>
+              <div><dt>Architecture</dt><dd id="detail-format"></dd></div>
+              <div><dt>Verification &amp; Highlights</dt><dd id="detail-theme"></dd></div>
+              <div><dt>Cover Emblem</dt><dd id="detail-motif"></dd></div>
+            </dl>
+
+            <div class="page-navigation" role="group" aria-label="Browse book spreads">
+              <button class="page-button" id="previous-page" type="button" aria-label="Previous spread" data-cursor="Prev" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 3.5-4.5 4.5 4.5 4.5"></path></svg>
+              </button>
+              <p class="page-status" aria-live="off">
+                <strong id="page-label">Closed</strong>
+                <span id="page-counter">Click book to open</span>
+              </p>
+              <button class="page-button" id="next-page" type="button" aria-label="Next spread" data-cursor="Next" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3.5 4.5 4.5-4.5 4.5"></path></svg>
+              </button>
+            </div>
+
+            <div class="detail-controls">
+              <p class="microcopy">Drag cover or click once to open · Background to orbit</p>
+              <div class="detail-buttons">
+                <button class="text-button reset-button" id="toggle-book" type="button" aria-pressed="false" data-cursor="Flip">Open book</button>
+                <button class="text-button reset-button" id="reset-view" type="button" data-cursor="Reset">Reset view</button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="loading" id="loading" aria-live="polite" hidden>
+            <span>Binding Mohith&apos;s 9-Volume Engineering Archive…</span>
+          </div>
+
+          <span class="sr-only" id="live-region" aria-live="polite"></span>
+          <p class="sr-only" id="fallback-status"></p>
+          <p class="bookshelf__unavailable" id="bookshelf-unavailable" role="status" hidden></p>
+        </div>
+      </section>
+
+      <!-- Slim Closing Architectural Border Band (Zero Contact Info on Home) -->
+      <div class="home-end-band" role="contentinfo">
+        <div class="home-end-inner">
+          <span class="home-end-copy">© 2026 Pagadala Mohith · Systems, Quant &amp; AI Archive</span>
+          <div class="home-end-actions">
+            <a href="#top" class="end-pill-btn" data-cursor="Top">Back to Top ↑</a>
+            <a href="profile.html" class="end-pill-btn is-accent" data-nav-link="profile" data-cursor="Profile">Explore Profile →</a>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 Pagadala Mohith</span>
-      <div style="font-size: 11px; opacity: 0.4; letter-spacing: 0.02em;">Design references: Metalab, Mobbin (Contra, Spline)</div>
-      <div class="footer-bottom-links">
-        <a href="https://github.com/P-mohith230" target="_blank" rel="noopener noreferrer" data-cursor="Open">GitHub</a>
-        <a href="https://www.linkedin.com/in/mohithpagadala/" target="_blank" rel="noopener noreferrer" data-cursor="Open">LinkedIn</a>
-      </div>
-    </div>
-    </div>
-  </footer>
+    </main>
   </div><!-- end content-mask -->
 
+  <!-- ─── Core Interactive UI, Preloader, Capabilities & Dynamic Nav Script ─── -->
   <script>
-    /* ─── Preloader Animation Engine ─── */
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const skipIntro = document.documentElement.classList.contains("skip-intro");
+    const transitionEl = document.querySelector(".transition");
     const preloader = document.getElementById("preloader");
     const contentMask = document.getElementById("content-mask");
-    const maskRect = document.getElementById("mask-rect");
 
-    // Build grid boxes
-    const gridTop = document.getElementById("grid-top");
-    const gridBottom = document.getElementById("grid-bottom");
+    let resolveIntroDone;
+    window.__whenIntroDone = new Promise((resolve) => { resolveIntroDone = resolve; });
 
-    function buildGridBoxes(container, startNum, count) {
-      if (!container) return;
-      container.innerHTML = "";
-      for (let i = 0; i < count; i++) {
-        const box = document.createElement("div");
-        box.className = "grid-box";
-        box.dataset.boxNum = startNum + i;
-        box.innerHTML = `
-          <span class="corner tl"></span><span class="corner tr"></span>
-          <span class="corner bl"></span><span class="corner br"></span>
-          <span class="box-num">${startNum + i}</span>`;
-        container.appendChild(box);
-      }
-    }
-
-    buildGridBoxes(gridTop, 1, 12);
-    buildGridBoxes(gridBottom, 13, 12);
-
-    /* ─── Update time text ─── */
-    const ptTime = document.getElementById("pt-time");
-    function updateTime() {
-      if (!ptTime) return;
-      const now = new Date();
-      ptTime.textContent = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-    }
-    updateTime();
-    setInterval(updateTime, 1000);
-
-    /* ─── Easing: Power3.easeInOut ─── */
-    function easeInOut(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-
-    /* ─── Get grid box position ─── */
-    function getBoxRect(num) {
-      const box = document.querySelector(`[data-box-num="${num}"]`);
-      if (!box) return { x: 0, y: 0, w: 0, h: 0 };
-      const r = box.getBoundingClientRect();
-      return { x: r.left, y: r.top, w: r.width, h: r.height };
-    }
-
-    function getElementPos(el, boxNum, corner, colOffset = 0, rowOffset = 0) {
-      const rect = getBoxRect(boxNum);
-      let x = rect.x;
-      let y = rect.y;
-      if (corner === 'tr') x += rect.w;
-      if (corner === 'bl') y += rect.h;
-      if (corner === 'br') { x += rect.w; y += rect.h; }
-
-      const w = el.offsetWidth || 0;
-      const h = el.offsetHeight || 0;
-
-      if (corner === 'tr' || corner === 'br') x -= w;
-      if (corner === 'bl' || corner === 'br') y -= h;
-
-      const colW = rect.w + 24; // gap is 2.4rem
-      const rowH = rect.h + 24;
-
-      x += colOffset * colW;
-      y += rowOffset * rowH;
-
-      return { x, y };
-    }
-
-    const elements = [
-      {
-        el: document.getElementById("pt-i"),
-        start: { box: 4, corner: "tr", col: 0.6, row: 0 },
-        end: { box: 3, corner: "tr", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-make"),
-        start: { box: 8, corner: "tl", col: 1.5, row: 0 },
-        end: { box: 8, corner: "tl", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-systems"),
-        start: { box: 21, corner: "tl", col: -1.5, row: 0 },
-        end: { box: 21, corner: "tl", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-zero"),
-        start: { box: 12, corner: "tl", col: 0.8, row: 0 },
-        end: { box: 12, corner: "tl", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-loc"),
-        start: { box: 17, corner: "tr", col: -1.2, row: 0 },
-        end: { box: 17, corner: "tr", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-role"),
-        start: { box: 11, corner: "bl", col: 2.0, row: 0 },
-        end: { box: 11, corner: "bl", col: 0, row: 0 }
-      },
-      {
-        el: document.getElementById("pt-time"),
-        start: { box: 12, corner: "br", col: 1.5, row: 0 },
-        end: { box: 12, corner: "br", col: 0, row: 0 }
-      }
-    ];
-
-    let startTime = null;
-    const duration = 4800; // total duration
-
-    function animate(now) {
-      if (!startTime) startTime = now;
-      const elapsed = now - startTime;
-
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      const yStart = 0.11085 * vh;
-      const hMiddle = 0.7783 * vh;
-
-      let rectX = vw / 2;
-      let rectY = yStart;
-      let rectW = 0;
-      let rectH = hMiddle;
-      let rectRx = 0;
-
-      let progress = elapsed / duration;
-      if (progress > 1) progress = 1;
-
-      let textProgress = 0;
-
-      const scrollY = window.scrollY || 0;
-
-      if (elapsed <= 200) {
-        rectX = vw / 2;
-        rectY = yStart + scrollY;
-        rectW = 0;
-        rectH = hMiddle;
-        rectRx = 0;
-        textProgress = 0;
-      } else if (elapsed <= 1200) {
-        const p = (elapsed - 200) / 1000;
-        const eased = easeInOut(p);
-        rectW = eased * (vw / 3);
-        rectX = (vw - rectW) / 2;
-        rectY = yStart + scrollY;
-        rectH = hMiddle;
-        rectRx = eased * 15;
-        textProgress = eased;
-      } else if (elapsed <= 3000) {
-        rectW = vw / 3;
-        rectX = (vw - rectW) / 2;
-        rectY = yStart + scrollY;
-        rectH = hMiddle;
-        rectRx = 15;
-        textProgress = 1;
-      } else {
-        const p = Math.min(1, (elapsed - 3000) / 1800);
-        const eased = easeInOut(p);
-        const startW = vw / 3;
-        rectW = startW + eased * (vw - startW);
-        rectX = ((vw - startW) / 2) * (1 - eased);
-        rectY = (yStart * (1 - eased)) + scrollY;
-        rectH = hMiddle + eased * (vh - hMiddle);
-        rectRx = 15 * (1 - eased);
-        textProgress = 1;
-      }
-
-      if (maskRect) {
-        maskRect.setAttribute("x", rectX);
-        maskRect.setAttribute("y", rectY);
-        maskRect.setAttribute("width", rectW);
-        maskRect.setAttribute("height", rectH);
-        maskRect.setAttribute("rx", rectRx);
-      }
-
-      elements.forEach((item, index) => {
-        if (!item.el) return;
-
-        const startCoords = getElementPos(item.el, item.start.box, item.start.corner, item.start.col, item.start.row);
-        const endCoords = getElementPos(item.el, item.end.box, item.end.corner, item.end.col, item.end.row);
-
-        let x = startCoords.x + textProgress * (endCoords.x - startCoords.x);
-        let y = startCoords.y + textProgress * (endCoords.y - startCoords.y);
-
-        if (elapsed > 1200) {
-          const timeFactor = (elapsed - 1200) * 0.0025;
-          x += Math.sin(timeFactor + index * 1.5) * 4;
-          y += Math.cos(timeFactor * 0.8 + index * 1.2) * 3;
-        }
-
-        if (elapsed > 3000) {
-          const pFade = Math.min(1, (elapsed - 3000) / 800);
-          item.el.style.opacity = 1 - pFade;
-        } else {
-          item.el.style.opacity = 1;
-        }
-
-        item.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    function activateProfilePrerender() {
+      if (!HTMLScriptElement.supports || !HTMLScriptElement.supports("speculationrules")) return;
+      const spec = document.createElement("script");
+      spec.type = "speculationrules";
+      spec.textContent = JSON.stringify({
+        prerender: [{ urls: ["profile.html"], eagerness: "moderate" }]
       });
+      document.head.appendChild(spec);
+    }
 
-      if (elapsed < duration) {
-        requestAnimationFrame(animate);
-      } else {
+    /* ─── 1. Opening Preloader (GPU-Composited inset clip-path, 0 main-thread contention) ─── */
+    if (skipIntro) {
+      document.documentElement.classList.remove("is-intro-playing");
+      if (preloader) preloader.classList.add("done");
+      if (contentMask) contentMask.classList.add("revealed");
+      if (transitionEl) {
+        transitionEl.classList.remove("exit");
+        transitionEl.classList.add("loading");
+        transitionEl.offsetHeight;
+        requestAnimationFrame(() => {
+          transitionEl.classList.remove("loading");
+          transitionEl.classList.add("reveal");
+        });
+      }
+      resolveIntroDone();
+      setTimeout(activateProfilePrerender, 350);
+    } else {
+      const gridTop = document.getElementById("grid-top");
+      const gridBottom = document.getElementById("grid-bottom");
+
+      function buildGridBoxes(container, startNum, count) {
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const box = document.createElement("div");
+          box.className = "grid-box";
+          box.dataset.boxNum = startNum + i;
+          frag.appendChild(box);
+        }
+        container.appendChild(frag);
+      }
+
+      buildGridBoxes(gridTop, 1, 12);
+      buildGridBoxes(gridBottom, 13, 12);
+
+      const ptTime = document.getElementById("pt-time");
+      function updateTime() {
+        if (!ptTime) return;
+        ptTime.textContent = new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      }
+      updateTime();
+      const clockTimer = setInterval(updateTime, 1000);
+
+      function easeInOut(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      const introItems = [
+        { el: document.getElementById("pt-i"), start: { box: 4, corner: "tr", col: 0.6, row: 0 }, end: { box: 3, corner: "tr", col: 0, row: 0 } },
+        { el: document.getElementById("pt-make"), start: { box: 8, corner: "tl", col: 1.5, row: 0 }, end: { box: 8, corner: "tl", col: 0, row: 0 } },
+        { el: document.getElementById("pt-systems"), start: { box: 21, corner: "tl", col: -1.5, row: 0 }, end: { box: 21, corner: "tl", col: 0, row: 0 } },
+        { el: document.getElementById("pt-zero"), start: { box: 12, corner: "tl", col: 0.8, row: 0 }, end: { box: 12, corner: "tl", col: 0, row: 0 } },
+        { el: document.getElementById("pt-loc"), start: { box: 17, corner: "tr", col: -1.2, row: 0 }, end: { box: 17, corner: "tr", col: 0, row: 0 } },
+        { el: document.getElementById("pt-role"), start: { box: 11, corner: "bl", col: 2.0, row: 0 }, end: { box: 11, corner: "bl", col: 0, row: 0 } },
+        { el: document.getElementById("pt-time"), start: { box: 12, corner: "br", col: 1.5, row: 0 }, end: { box: 12, corner: "br", col: 0, row: 0 } }
+      ];
+
+      let cachedCoords = [];
+      function cacheIntroCoords() {
+        const boxRects = {};
+        document.querySelectorAll(".grid-box").forEach(b => {
+          const r = b.getBoundingClientRect();
+          boxRects[b.dataset.boxNum] = { x: r.left, y: r.top, w: r.width, h: r.height };
+        });
+        function calcPos(el, spec) {
+          const rect = boxRects[spec.box] || { x: 0, y: 0, w: 0, h: 0 };
+          let x = rect.x, y = rect.y;
+          if (spec.corner === "tr") x += rect.w;
+          if (spec.corner === "bl") y += rect.h;
+          if (spec.corner === "br") { x += rect.w; y += rect.h; }
+          const w = el ? el.offsetWidth : 0;
+          const h = el ? el.offsetHeight : 0;
+          if (spec.corner === "tr" || spec.corner === "br") x -= w;
+          if (spec.corner === "bl" || spec.corner === "br") y -= h;
+          x += spec.col * (rect.w + 24);
+          y += spec.row * (rect.h + 24);
+          return { x, y };
+        }
+        cachedCoords = introItems.map(item => ({
+          el: item.el,
+          s: calcPos(item.el, item.start),
+          e: calcPos(item.el, item.end)
+        }));
+      }
+      cacheIntroCoords();
+      window.addEventListener("resize", cacheIntroCoords, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(cacheIntroCoords);
+      }
+
+      let introStart = null;
+      const introDuration = 4600;
+
+      function animateIntro(now) {
+        if (!introStart) introStart = now;
+        const elapsed = now - introStart;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const yStart = 0.11085 * vh;
+        const hMiddle = 0.7783 * vh;
+
+        let rectX = vw / 2, rectY = yStart, rectW = 0, rectH = hMiddle, rectRx = 0, textProgress = 0;
+
+        if (elapsed <= 200) {
+          textProgress = 0;
+        } else if (elapsed <= 1200) {
+          const eased = easeInOut((elapsed - 200) / 1000);
+          rectW = eased * (vw / 3);
+          rectX = (vw - rectW) / 2;
+          rectRx = eased * 15;
+          textProgress = eased;
+        } else if (elapsed <= 2900) {
+          rectW = vw / 3;
+          rectX = (vw - rectW) / 2;
+          rectRx = 15;
+          textProgress = 1;
+        } else {
+          const eased = easeInOut(Math.min(1, (elapsed - 2900) / 1700));
+          const startW = vw / 3;
+          rectW = startW + eased * (vw - startW);
+          rectX = ((vw - startW) / 2) * (1 - eased);
+          rectY = yStart * (1 - eased);
+          rectH = hMiddle + eased * (vh - hMiddle);
+          rectRx = 15 * (1 - eased);
+          textProgress = 1;
+        }
+
         if (contentMask) {
-          contentMask.classList.add("revealed");
+          const topPx = Math.max(0, rectY);
+          const leftPx = Math.max(0, rectX);
+          const rightPx = Math.max(0, vw - (rectX + rectW));
+          const bottomPx = Math.max(0, vh - (rectY + rectH));
+          contentMask.style.clipPath = `inset(${topPx.toFixed(1)}px ${rightPx.toFixed(1)}px ${bottomPx.toFixed(1)}px ${leftPx.toFixed(1)}px round ${rectRx.toFixed(1)}px)`;
         }
-        if (preloader) {
-          preloader.style.display = "none";
-          preloader.classList.add("done");
+
+        for (let i = 0; i < cachedCoords.length; i++) {
+          const item = cachedCoords[i];
+          if (!item.el) continue;
+          let x = item.s.x + textProgress * (item.e.x - item.s.x);
+          let y = item.s.y + textProgress * (item.e.y - item.s.y);
+          if (elapsed > 1200) {
+            const tf = (elapsed - 1200) * 0.0025;
+            x += Math.sin(tf + i * 1.5) * 4;
+            y += Math.cos(tf * 0.8 + i * 1.2) * 3;
+          }
+          item.el.style.opacity = elapsed > 2900 ? String(1 - Math.min(1, (elapsed - 2900) / 750)) : "1";
+          item.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         }
+
+        if (elapsed < introDuration) {
+          requestAnimationFrame(animateIntro);
+        } else {
+          clearInterval(clockTimer);
+          window.removeEventListener("resize", cacheIntroCoords);
+          document.documentElement.classList.remove("is-intro-playing");
+          if (contentMask) {
+            contentMask.style.clipPath = "";
+            contentMask.classList.add("revealed");
+          }
+          if (preloader) preloader.classList.add("done");
+          requestAnimationFrame(() => {
+            resolveIntroDone();
+            setTimeout(activateProfilePrerender, 300);
+          });
+        }
+      }
+      requestAnimationFrame(animateIntro);
+    }
+
+    // Recover cleanly from browser Back/Forward bfcache so wipe bars never stay white
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && transitionEl) {
+        transitionEl.classList.remove("exit", "loading");
+        transitionEl.classList.add("reveal");
+      }
+    });
+
+    /* ─── 3. Dynamic 2-Tab Pill Navigation (Small -> Big on Scroll + Sub-pixel Indicator Sync) ─── */
+    const pillNav = document.getElementById("pillNav");
+    const pillContext = document.getElementById("pillContext");
+    const homeTabLink = pillNav ? pillNav.querySelector('[data-nav="home"]') : null;
+    let morphRaf = 0;
+
+    function syncPillIndicator() {
+      if (!pillNav) return;
+      const active = pillNav.querySelector("a.is-active") || homeTabLink;
+      if (!active) return;
+      pillNav.style.setProperty("--px", `${active.offsetLeft}px`);
+      pillNav.style.setProperty("--pw", `${active.offsetWidth}px`);
+    }
+
+    function runMorphSync() {
+      if (!pillNav) return;
+      if (morphRaf) cancelAnimationFrame(morphRaf);
+      pillNav.classList.add("is-morphing");
+      const t0 = performance.now();
+      function step(now) {
+        syncPillIndicator();
+        if (now - t0 < 520) {
+          morphRaf = requestAnimationFrame(step);
+        } else {
+          pillNav.classList.remove("is-morphing");
+          morphRaf = 0;
+        }
+      }
+      morphRaf = requestAnimationFrame(step);
+    }
+
+    // Track scroll expansion & live section badge without layout thrashing
+    const capabilitiesEl = document.getElementById("capabilities");
+    const projectsNavEl = document.getElementById("projects");
+    let isNavScrolled = false;
+    let currentSectionLabel = "";
+    let scrollTickQueued = false;
+
+    function evaluateNavOnScroll() {
+      scrollTickQueued = false;
+      const y = window.scrollY || 0;
+      const shouldExpand = y > 56;
+      if (shouldExpand !== isNavScrolled && pillNav) {
+        isNavScrolled = shouldExpand;
+        pillNav.classList.toggle("is-scrolled", isNavScrolled);
+        runMorphSync();
+      }
+
+      let nextLabel = "";
+      if (projectsNavEl && projectsNavEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        nextLabel = "Key Projects";
+      } else if (capabilitiesEl && capabilitiesEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        nextLabel = "Capabilities";
+      }
+
+      if (nextLabel !== currentSectionLabel && pillContext) {
+        currentSectionLabel = nextLabel;
+        pillContext.textContent = nextLabel;
+        pillContext.classList.toggle("has-label", Boolean(nextLabel));
+        runMorphSync();
       }
     }
 
-    requestAnimationFrame(animate);
-
-    /* ─── Custom Cursor ─── */
-    const cursor = document.querySelector(".cursor");
-    const cursorLabel = cursor.querySelector("span");
-    let mx = window.innerWidth / 2, my = window.innerHeight / 2, cx = mx, cy = my;
-
-    addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-
-    (function renderCursor() {
-      cx += (mx - cx) * 0.22;
-      cy += (my - cy) * 0.22;
-      cursor.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) translate(-50%,-50%)`;
-      requestAnimationFrame(renderCursor);
-    })();
-
-    document.querySelectorAll("[data-cursor], a, button").forEach(el => {
-      el.addEventListener("pointerenter", () => {
-        cursor.classList.add("is-hover");
-        cursorLabel.textContent = el.dataset.cursor || "View";
-      });
-      el.addEventListener("pointerleave", () => cursor.classList.remove("is-hover"));
-    });
-
-    /* ─── Pill Nav ─── */
-    const pillNav = document.querySelector(".pill-nav");
-    const pillIndicator = document.querySelector(".pill-indicator");
-    const pillLinks = [...document.querySelectorAll("[data-nav]")];
-    const sections = [
-      { id: "top", el: document.querySelector("#top") },
-      { id: "contact", el: document.querySelector("#contact") }
-    ].filter(sec => sec.el);
-
-    function movePillIndicator(link) {
-      if (!link || !pillNav || !pillIndicator) return;
-      const navRect = pillNav.getBoundingClientRect();
-      const linkRect = link.getBoundingClientRect();
-      pillNav.style.setProperty("--px", `${linkRect.left - navRect.left - 4}px`);
-      pillNav.style.setProperty("--pw", `${linkRect.width}px`);
-    }
-
-    function setActive(id) {
-      pillLinks.forEach(link => {
-        const on = link.dataset.nav === id;
-        link.classList.toggle("is-active", on);
-        if (on) movePillIndicator(link);
-      });
-    }
-
-    setTimeout(() => {
-      const activeLink = document.querySelector("[data-nav].is-active");
-      if (activeLink) movePillIndicator(activeLink);
-    }, 100);
-    addEventListener("resize", () => {
-      const active = document.querySelector("[data-nav].is-active");
-      if (active) movePillIndicator(active);
-    });
-
-    /* ─── Page Transition System ─── */
-    const transitionEl = document.querySelector(".transition");
-
-    // Onload reveal disabled for index.html to let preloader run standalone
-
-    // Page Exit Transition on Link Clicks
-    document.querySelectorAll('.pill-nav a, .menu-pill, a.brand, .domain-pill').forEach(link => {
-      const href = link.getAttribute('href');
-      if (!href || href.startsWith('#') || link.getAttribute('target') === '_blank') return;
-
-      link.addEventListener('click', e => {
-        e.preventDefault();
-        const targetUrl = href;
-        if (transitionEl) {
-          transitionEl.classList.remove('reveal');
-          transitionEl.classList.add('exit');
-          setTimeout(() => {
-            window.location.href = targetUrl;
-          }, 700); // Wait for the accelerated 0.66s transition sweep to complete
-        } else {
-          window.location.href = targetUrl;
-        }
-      });
-    });
-
-    // Update pointer coordinates for radial hover effects on pill-nav links
-    document.querySelectorAll('.pill-nav a').forEach(el => {
-      el.addEventListener('pointermove', e => {
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty('--x', `${e.clientX - rect.left}px`);
-        el.style.setProperty('--y', `${e.clientY - rect.top}px`);
-      });
-    });
-
-
-
-    /* ─── Scroll Reveals ─── */
-    const revealObs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-visible");
-          revealObs.unobserve(e.target);
-        }
-      });
-    }, { threshold: .12 });
-
-    document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
-
-    /* ─── Nav Active State ─── */
-    function updateActiveSection() {
-      const y = window.scrollY;
-      const threshold = window.innerHeight * 0.35;
-      let activeId = "top";
-      sections.forEach(sec => {
-        if (!sec.el) return;
-        const top = sec.el.offsetTop - threshold;
-        if (y >= top) {
-          activeId = sec.id;
-        }
-      });
-      setActive(activeId);
-    }
-    addEventListener("scroll", updateActiveSection, { passive: true });
-    updateActiveSection();
-
-    /* ─── Parallax ─── */
-    addEventListener("scroll", () => {
-      const y = scrollY;
-      const heroVideo = document.querySelector(".hero video");
-      if (heroVideo) {
-        heroVideo.style.transform = `scale(${Math.max(1, 1.04 - y / 8000)}) translateY(${y * .06}px)`;
+    window.addEventListener("scroll", () => {
+      window.__mpScrollingUntil = performance.now() + 240;
+      if (!scrollTickQueued) {
+        scrollTickQueued = true;
+        requestAnimationFrame(evaluateNavOnScroll);
       }
     }, { passive: true });
 
-    /* ─── Magnetic Buttons with Cursor-Follow Fill (LERP Engine) ─── */
-    const buttonSelector = ".project-link, .menu-pill, .brand, .magnetic, .domain-pill, .footer-links a, .footer-bottom-links a, .pill-nav a";
-    
-    document.querySelectorAll(buttonSelector).forEach(btn => {
-      // Wrap raw text nodes in span tags for layering
-      Array.from(btn.childNodes).forEach(node => {
-        if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() !== "") {
-          const span = document.createElement("span");
-          span.textContent = node.nodeValue;
-          btn.replaceChild(span, node);
+    window.addEventListener("resize", syncPillIndicator, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncPillIndicator);
+    }
+    requestAnimationFrame(syncPillIndicator);
+    evaluateNavOnScroll();
+
+    // Smooth anchor scroll for #top & instant wipe exit for profile.html
+    document.querySelectorAll('a[href="#top"]').forEach(anchor => {
+      anchor.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (window.__lenis) window.__lenis.scrollTo(0);
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll('.pill-nav a, a[data-nav-link]').forEach(link => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || link.getAttribute("target") === "_blank") return;
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        try { sessionStorage.setItem("mp_intro_seen", "1"); } catch (_) {}
+        if (transitionEl) {
+          transitionEl.classList.remove("reveal");
+          transitionEl.classList.add("exit");
+          setTimeout(() => { window.location.href = href; }, 410);
+        } else {
+          window.location.href = href;
         }
       });
+    });
 
-      // Create hover fill circle dynamically
-      let fill = btn.querySelector(".hover-fill");
-      if (!fill) {
-        fill = document.createElement("span");
-        fill.className = "hover-fill";
-        btn.appendChild(fill);
-      }
+    /* ─── 4. Magnetic Pull & Radial Hover Fill Coordinates ─── */
+    document.querySelectorAll(".pill-nav a, .brand, .end-pill-btn").forEach(btn => {
+      let hovered = false;
+      let tx = 0, ty = 0, cxBtn = 0, cyBtn = 0, rafBtn = 0, rect = null;
 
-      // State variables
-      let state = {
-        isHovered: false,
-        targetX: 0,
-        targetY: 0,
-        currentX: 0,
-        currentY: 0,
-        targetFillX: 0,
-        targetFillY: 0,
-        currentFillX: 0,
-        currentFillY: 0
-      };
-
-      let rafId = null;
-
-      function update() {
-        const lerpFactor = 0.12;
-        state.currentX += (state.targetX - state.currentX) * lerpFactor;
-        state.currentY += (state.targetY - state.currentY) * lerpFactor;
-        
-        state.currentFillX += (state.targetFillX - state.currentFillX) * lerpFactor;
-        state.currentFillY += (state.targetFillY - state.currentFillY) * lerpFactor;
-
-        btn.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0)`;
-        fill.style.left = `${state.currentFillX.toFixed(2)}px`;
-        fill.style.top = `${state.currentFillY.toFixed(2)}px`;
-
-        const distBtn = Math.hypot(state.targetX - state.currentX, state.targetY - state.currentY);
-        const distFill = Math.hypot(state.targetFillX - state.currentFillX, state.targetFillY - state.currentFillY);
-
-        if (state.isHovered || distBtn > 0.05 || distFill > 0.05) {
-          rafId = requestAnimationFrame(update);
+      function stepBtn() {
+        cxBtn += (tx - cxBtn) * 0.16;
+        cyBtn += (ty - cyBtn) * 0.16;
+        btn.style.transform = `translate3d(${cxBtn.toFixed(2)}px, ${cyBtn.toFixed(2)}px, 0)`;
+        if (hovered || Math.hypot(tx - cxBtn, ty - cyBtn) > 0.05) {
+          rafBtn = requestAnimationFrame(stepBtn);
         } else {
-          // Reset completely and stop loop
           btn.style.transform = "";
-          rafId = null;
+          rafBtn = 0;
         }
       }
 
-      let rect = null;
-
-      btn.addEventListener("pointerenter", e => {
-        state.isHovered = true;
-        
-        // Measure rect untranslated to prevent coordinate feedback loop
-        const prevTransform = btn.style.transform;
+      btn.addEventListener("pointerenter", (e) => {
+        hovered = true;
+        const prev = btn.style.transform;
         btn.style.transform = "none";
         rect = btn.getBoundingClientRect();
-        btn.style.transform = prevTransform;
-        
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        state.currentFillX = state.targetFillX = x;
-        state.currentFillY = state.targetFillY = y;
-        fill.style.left = `${x}px`;
-        fill.style.top = `${y}px`;
-
-        btn.style.setProperty("--x", `${x}px`);
-        btn.style.setProperty("--y", `${y}px`);
-
-        if (!rafId) {
-          rafId = requestAnimationFrame(update);
-        }
+        btn.style.transform = prev;
+        btn.style.setProperty("--x", `${e.clientX - rect.left}px`);
+        btn.style.setProperty("--y", `${e.clientY - rect.top}px`);
+        if (!rafBtn) rafBtn = requestAnimationFrame(stepBtn);
       });
 
-      btn.addEventListener("pointermove", e => {
-        if (!rect) {
-          const prevTransform = btn.style.transform;
-          btn.style.transform = "none";
-          rect = btn.getBoundingClientRect();
-          btn.style.transform = prevTransform;
-        }
-        
+      btn.addEventListener("pointermove", (e) => {
+        if (!rect) rect = btn.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        
-        state.targetFillX = x;
-        state.targetFillY = y;
-
         btn.style.setProperty("--x", `${x}px`);
         btn.style.setProperty("--y", `${y}px`);
-
-        // Pull strength (magnetic movement): 0.28 coefficient
-        state.targetX = (x - rect.width / 2) * 0.28;
-        state.targetY = (y - rect.height / 2) * 0.28;
+        tx = (x - rect.width / 2) * 0.24;
+        ty = (y - rect.height / 2) * 0.24;
+        if (!rafBtn) rafBtn = requestAnimationFrame(stepBtn);
       });
 
       btn.addEventListener("pointerleave", () => {
-        state.isHovered = false;
-        state.targetX = 0;
-        state.targetY = 0;
+        hovered = false;
+        tx = 0;
+        ty = 0;
         rect = null;
+        if (!rafBtn) rafBtn = requestAnimationFrame(stepBtn);
       });
     });
+
+    /* ─── 5. Below-the-Fold Setup + Calmer 0.8x (5 -> 4) Smooth Scroll Pace ─── */
+    window.__whenIntroDone.then(() => {
+      if (window.Lenis && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const lenis = new Lenis({
+          lerp: 0.105,
+          wheelMultiplier: 0.8,
+          touchMultiplier: 0.9,
+          smoothWheel: true
+        });
+        window.__lenis = lenis;
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      // Track real physical pointer coordinates so synthetic scroll-induced pointermove never triggers getBoundingClientRect()
+      let lastPhysX = -1, lastPhysY = -1;
+      function isRealMouseMove(e) {
+        if (performance.now() < (window.__mpScrollingUntil || 0)) return false;
+        if (e.clientX === lastPhysX && e.clientY === lastPhysY) return false;
+        lastPhysX = e.clientX;
+        lastPhysY = e.clientY;
+        return true;
+      }
+
+      const capHeading = document.getElementById("cap-hero-heading");
+      if (capHeading) {
+        capHeading.addEventListener("pointermove", (e) => {
+          if (!isRealMouseMove(e)) return;
+          const r = capHeading.getBoundingClientRect();
+          capHeading.style.setProperty("--tx", `${e.clientX - r.left}px`);
+          capHeading.style.setProperty("--ty", `${e.clientY - r.top}px`);
+          capHeading.classList.add("spotlight-active");
+        }, { passive: true });
+        capHeading.addEventListener("pointerleave", () => {
+          capHeading.classList.remove("spotlight-active");
+        });
+      }
+
+      // Pause Skills Marquee Ticker GPU animation automatically when scrolled out of view
+      const tickerSection = document.querySelector(".ticker");
+      if (tickerSection) {
+        const tickerIo = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            tickerSection.classList.toggle("is-offscreen", !entry.isIntersecting);
+          });
+        }, { rootMargin: "80px 0px" });
+        tickerIo.observe(tickerSection);
+      }
+
+      const capCards = gsap.utils.toArray("#capabilities .cards-column .glass-card");
+      const capCounter = document.getElementById("capCardCounter");
+      const desktopMq = window.matchMedia("(min-width: 901px)");
+
+      if (desktopMq.matches && capCards.length > 1) {
+        const capTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#capabilitiesPinStage",
+            start: "top top",
+            end: "+=2900",
+            pin: true,
+            scrub: 1.0,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (capCounter) {
+                const idx = Math.min(capCards.length, Math.max(1, Math.round(self.progress * (capCards.length - 1)) + 1));
+                capCounter.textContent = `0${idx} / 0${capCards.length}`;
+              }
+            }
+          }
+        });
+
+        capCards.forEach((card, index) => {
+          if (index === 0) return;
+          capTl.fromTo(
+            card,
+            { y: () => window.innerHeight, opacity: 0, scale: 0.95 },
+            { y: index * 16, opacity: 1, scale: 1, duration: 1.15, ease: "power2.out" },
+            `card-${index}`
+          );
+          for (let j = 0; j < index; j++) {
+            const depth = index - j;
+            capTl.to(
+              capCards[j],
+              {
+                scale: 1 - depth * 0.032,
+                opacity: Math.max(0.18, 1 - depth * 0.2),
+                duration: 1.15,
+                ease: "power2.out"
+              },
+              `card-${index}`
+            );
+          }
+        });
+      }
+
+      document.querySelectorAll("#capabilities .glass-card, #capabilities .skill-btn").forEach(el => {
+        let cachedRect = null;
+        el.addEventListener("pointerenter", (e) => {
+          if (performance.now() < (window.__mpScrollingUntil || 0)) return;
+          cachedRect = el.getBoundingClientRect();
+          el.style.setProperty("--x", `${e.clientX - cachedRect.left}px`);
+          el.style.setProperty("--y", `${e.clientY - cachedRect.top}px`);
+        }, { passive: true });
+        el.addEventListener("pointermove", (e) => {
+          if (!isRealMouseMove(e)) return;
+          if (!cachedRect) cachedRect = el.getBoundingClientRect();
+          el.style.setProperty("--x", `${e.clientX - cachedRect.left}px`);
+          el.style.setProperty("--y", `${e.clientY - cachedRect.top}px`);
+        }, { passive: true });
+        el.addEventListener("pointerleave", () => {
+          cachedRect = null;
+        }, { passive: true });
+      });
+
+      document.querySelectorAll("#capabilities .static-card").forEach(card => {
+        const MAX_TILT = 1.4;
+        let cardRect = null;
+        const qRotX = gsap.quickTo(card, "rotationX", { duration: 0.35, ease: "power2.out" });
+        const qRotY = gsap.quickTo(card, "rotationY", { duration: 0.35, ease: "power2.out" });
+        card.addEventListener("pointerenter", () => {
+          if (performance.now() < (window.__mpScrollingUntil || 0)) return;
+          cardRect = card.getBoundingClientRect();
+        }, { passive: true });
+        card.addEventListener("pointermove", (e) => {
+          if (performance.now() < (window.__mpScrollingUntil || 0)) return;
+          if (!cardRect) cardRect = card.getBoundingClientRect();
+          const nx = ((e.clientX - cardRect.left) / cardRect.width - 0.5) * 2;
+          const ny = ((e.clientY - cardRect.top) / cardRect.height - 0.5) * 2;
+          qRotX(-ny * MAX_TILT);
+          qRotY(nx * MAX_TILT);
+        }, { passive: true });
+        card.addEventListener("pointerleave", () => {
+          cardRect = null;
+          qRotX(0);
+          qRotY(0);
+        });
+      });
+
+      /* ─── 6. Pause Fixed Ambient Video Automatically While Fully Covered by Key Projects ─── */
+      const ambientVideo = document.getElementById("ambientVideo");
+      const projectsStageEl = document.getElementById("projects");
+      if (ambientVideo && projectsStageEl) {
+        const vidObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.intersectionRatio >= 0.96) {
+              if (!ambientVideo.paused) ambientVideo.pause();
+            } else {
+              if (ambientVideo.paused) ambientVideo.play().catch(() => {});
+            }
+          });
+        }, { threshold: [0, 0.5, 0.96, 1] });
+        vidObserver.observe(projectsStageEl);
+      }
+
+      syncPillIndicator();
+    });
+  </script>
+
+  <!-- ─── 7. Embedded 9-Volume 3D Project Bookshelf (Time-Sliced After Intro Completes) ─── -->
+  <script type="module">
+    import { createBookshelfRenderer } from "./bookshelf/bookshelf-embed.js";
+
+    await window.__whenIntroDone;
+
+    const projectsSection = document.getElementById("projects");
+    const host = document.getElementById("bookshelf-host");
+    const canvas = document.getElementById("bookshelf-canvas");
+    const unavailable = document.getElementById("bookshelf-unavailable");
+    const shelfBar = document.getElementById("shelfScrollBar");
+
+    let disposed = false;
+    let shelf = null;
+    let shelfScrollTrigger = null;
+    let syncingFromUserClick = false;
+    let isNearViewport = false;
+    let isUrgentApproach = false;
+
+    if (projectsSection) {
+      const approachIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isUrgentApproach = entry.isIntersecting;
+        });
+      }, { rootMargin: "1500px 0px 1500px 0px" });
+      approachIo.observe(projectsSection);
+    }
+
+    function showError(message) {
+      if (disposed) return;
+      host.dataset.state = "unavailable";
+      unavailable.textContent = "WebGL is unavailable: " + (message || "unsupported context") + ".";
+      unavailable.hidden = false;
+    }
+
+    function setDetailScrollLock(locked) {
+      document.documentElement.classList.toggle("is-book-detail-open", locked);
+      if (window.__lenis) {
+        if (locked) window.__lenis.stop();
+        else window.__lenis.start();
+      }
+    }
+
+    try {
+      shelf = createBookshelfRenderer(host, canvas, {
+        disableWheel: true, // Page scroll drives shelf rotation cleanly via GSAP ScrollTrigger
+        isUrgent: () => isUrgentApproach,
+        onReady: () => {
+          if (disposed) return;
+          host.dataset.state = "ready";
+          canvas.classList.add("is-ready");
+          // Once compiled & first frame rendered, sleep GPU until user scrolls near Key Projects
+          if (shelf && !isNearViewport) {
+            shelf.setViewportActive(false);
+          }
+        },
+        onError: showError,
+        onModeChange: (nextMode) => {
+          setDetailScrollLock(nextMode === "opening" || nextMode === "detail");
+        },
+        onUserSelect: (index) => {
+          // Keep ScrollTrigger scroll position aligned when user clicks <, >, or volume markers
+          if (!shelfScrollTrigger || !shelf) return;
+          const total = Math.max(1, shelf.bookCount - 1);
+          const targetScroll = shelfScrollTrigger.start + (index / total) * (shelfScrollTrigger.end - shelfScrollTrigger.start);
+          syncingFromUserClick = true;
+          if (window.__lenis) window.__lenis.scrollTo(targetScroll);
+          else window.scrollTo({ top: targetScroll, behavior: "smooth" });
+          setTimeout(() => { syncingFromUserClick = false; }, 620);
+        }
+      });
+
+      Promise.resolve(shelf.ready).catch((err) => {
+        showError(err && err.message ? err.message : "Unknown renderer error");
+      });
+    } catch (err) {
+      showError(err && err.message ? err.message : "Unknown renderer error");
+    }
+
+    if (shelf && projectsSection) {
+      // Wake 3D loop 380px before Key Projects enters viewport; pause at 0% GPU when scrolled away
+      const shelfIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isNearViewport = entry.isIntersecting;
+          if (host.dataset.state === "ready") {
+            shelf.setViewportActive(isNearViewport);
+          }
+        });
+      }, { rootMargin: "380px 0px 380px 0px" });
+      shelfIo.observe(projectsSection);
+
+      // Coalesced ResizeObserver
+      let resizeQueued = false;
+      const ro = new ResizeObserver(() => {
+        if (resizeQueued) return;
+        resizeQueued = true;
+        requestAnimationFrame(() => {
+          resizeQueued = false;
+          if (!disposed) shelf.resize();
+        });
+      });
+      ro.observe(host);
+
+      // Pinned ScrollTrigger: matches Capabilities scrub:1.0 smoothness with calmer 5->4 scroll travel
+      shelfScrollTrigger = ScrollTrigger.create({
+        trigger: projectsSection,
+        start: "top top",
+        end: "+=4800",
+        pin: true,
+        scrub: 1.0,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          if (shelfBar) {
+            shelfBar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+          }
+          if (!syncingFromUserClick) {
+            shelf.setScrollProgress(self.progress);
+          }
+        }
+      });
+
+      // Forward keyboard controls when Key Projects is on screen or in detail mode
+      const FORWARD_KEYS = new Set(["ArrowLeft", "ArrowRight", "Enter", " ", "Escape"]);
+      window.addEventListener("keydown", (event) => {
+        if (disposed || !FORWARD_KEYS.has(event.key)) return;
+        const mode = shelf.getMode();
+        if (mode !== "detail" && !isNearViewport) return;
+        if (event.key === " " && mode !== "detail") return; // allow normal spacebar scroll unless inspecting a book
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== document.documentElement && !host.contains(active)) return;
+        if (host.contains(active) && active !== host) return; // already handled directly by host keydown
+        event.preventDefault();
+        host.dispatchEvent(new KeyboardEvent("keydown", {
+          key: event.key,
+          code: event.code,
+          shiftKey: event.shiftKey,
+          bubbles: true,
+          cancelable: true
+        }));
+      });
+
+      window.addEventListener("pagehide", () => {
+        disposed = true;
+        setDetailScrollLock(false);
+        shelfIo.disconnect();
+        ro.disconnect();
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
+      }
+    }
   </script>
 </body>
 </html>

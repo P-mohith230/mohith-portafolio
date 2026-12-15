@@ -1,2 +1,6 @@
 .agents/
+.vscode/
+node_modules/
 skills-lock.json
+.DS_Store
+Thumbs.db
